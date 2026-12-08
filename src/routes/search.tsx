@@ -1,21 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, type InfiniteData } from "@tanstack/react-query";
 import { Search as SearchIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Container, SiteLayout } from "@/components/site/SiteLayout";
 import { PostRowItem } from "@/components/site/PostCard";
 import { CATEGORIES, type CategorySlug } from "@/lib/categories";
-import { fetchPosts } from "@/lib/posts";
+import { fetchPosts, type PostSummary } from "@/lib/posts";
 
 export const Route = createFileRoute("/search")({
   head: () => ({
     meta: [
+      { name: "robots", content: "noindex,follow" },
       { title: "Search — The Founder" },
-      {
-        name: "description",
-        content: "Search stories, journeys, ideas, creative work and lessons on The Founder.",
-      },
+      { name: "description", content: "Search stories, journeys, ideas, creative work and lessons on The Founder." },
       { property: "og:title", content: "Search — The Founder" },
       { property: "og:description", content: "Find the writing you're looking for." },
     ],
@@ -25,16 +23,26 @@ export const Route = createFileRoute("/search")({
 
 function SearchPage() {
   const [term, setTerm] = useState("");
+  const [debounced, setDebounced] = useState("");
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebounced(term), 300);
+    return () => window.clearTimeout(timer);
+  }, [term]);
   const [category, setCategory] = useState<CategorySlug | "all">("all");
 
-  const { data: posts = [], isFetching } = useQuery({
-    queryKey: ["search", term, category],
-    queryFn: () =>
+  const { data, isFetching, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery<PostSummary[], Error, InfiniteData<PostSummary[], number>, readonly ["search", string, CategorySlug | "all"], number>({
+    queryKey: ["search", debounced, category],
+    initialPageParam: 0,
+    getNextPageParam: (last, pages) => last.length === 30 ? pages.length * 30 : undefined,
+    queryFn: ({ pageParam }) =>
       fetchPosts({
-        search: term,
+        limit: 30, offset: pageParam,
+        search: debounced,
         ...(category === "all" ? {} : { category }),
       }),
   });
+
+  const posts = Array.from(new Map((data?.pages.flat() ?? []).map(post => [post.id, post])).values());
 
   return (
     <SiteLayout>
@@ -44,6 +52,8 @@ function SearchPage() {
           <div className="mt-6 flex items-center gap-3 rounded-full border border-line bg-background px-5 py-3">
             <SearchIcon className="size-4 text-inksoft" />
             <input
+              aria-label="Search articles"
+              maxLength={120}
               value={term}
               onChange={(event) => setTerm(event.target.value)}
               placeholder="Search titles, subtitles and writing…"
@@ -77,8 +87,10 @@ function SearchPage() {
       </section>
 
       <Container className="py-12">
-        {isFetching ? (
+        {(isFetching && !data) || term !== debounced ? (
           <p className="py-12 text-sm text-inksoft">Searching…</p>
+        ) : isError ? (
+          <p role="alert" className="py-12 text-sm text-inksoft">Search could not load. Please retry.</p>
         ) : posts.length === 0 ? (
           <p className="py-12 text-sm text-inksoft">No posts matched that search.</p>
         ) : (
@@ -88,6 +100,7 @@ function SearchPage() {
             ))}
           </div>
         )}
+        {hasNextPage && <div className="mt-8 text-center"><button type="button" disabled={isFetchingNextPage} onClick={() => void fetchNextPage()} className="rounded-full border border-line px-6 py-3 text-sm disabled:opacity-50">{isFetchingNextPage ? "Loading…" : "Load more"}</button></div>}
       </Container>
     </SiteLayout>
   );

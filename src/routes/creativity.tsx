@@ -1,17 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-
 import { CategoryPage } from "@/components/site/CategoryPage";
+import { CATEGORY_BY_SLUG } from "@/lib/categories";
 
+const meta = CATEGORY_BY_SLUG.creativity;
 export const Route = createFileRoute("/creativity")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://thefounderblogs.com/creativity" }],
     meta: [
-      { title: "Creativity — The Founder" },
-      {
-        name: "description",
-        content: "Art, photography, sketches, poetry, music and design from the community.",
-      },
-      { property: "og:title", content: "Creativity — The Founder" },
-      { property: "og:description", content: "Show what you create." },
+      { title: `${meta.label} — The Founder` },
+      { name: "description", content: meta.blurb },
+      { property: "og:title", content: `${meta.label} — The Founder` },
+      { property: "og:description", content: meta.blurb },
     ],
   }),
   component: () => <CategoryPage slug="creativity" />,
