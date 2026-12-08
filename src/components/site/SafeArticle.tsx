@@ -110,6 +110,7 @@ function parseSafeHtml(html: string): ReactNode {
     }
 
     const element = node as Element;
+    if (element.namespaceURI !== "http://www.w3.org/1999/xhtml") return null;
     const tag = element.tagName.toLowerCase();
 
     // Completely remove dangerous elements and their children.
