@@ -1,68 +1,151 @@
-export type CategorySlug = "stories" | "journeys" | "ideas" | "creativity" | "learning";
+export type CategorySlug = "stories" | "learning" | "creativity" | "ideas" | "journeys" | "business" | "people";
 
 export type CategoryMeta = {
   slug: CategorySlug;
   index: string;
   label: string;
+  shortLabel: string;
   tagline: string;
-  path: "/stories" | "/journeys" | "/ideas" | "/creativity" | "/learning";
+  path: `/${CategorySlug}`;
   blurb: string;
+  topics: string[];
 };
 
 export const CATEGORIES: CategoryMeta[] = [
   {
-    slug: "stories",
-    index: "01",
-    label: "Stories",
-    tagline: "Share the moments that made you.",
-    path: "/stories",
-    blurb:
-      "Real experiences and memorable moments — university, childhood, friendships, travel, the difficult days and the funny ones.",
+    "slug": "stories",
+    "index": "01",
+    "label": "Life & Stories",
+    "shortLabel": "Life",
+    "tagline": "Share the moments that made you.",
+    "path": "/stories",
+    "blurb": "University life, relationships, friendship, family, travel, humor, real experiences and clearly labeled fiction.",
+    "topics": [
+      "University Life",
+      "Love & Relationships",
+      "Friendship",
+      "Family",
+      "Travel",
+      "Real Stories",
+      "Humor",
+      "Fiction"
+    ]
   },
   {
-    slug: "journeys",
-    index: "02",
-    label: "Journeys",
-    tagline: "Document where you're going.",
-    path: "/journeys",
-    blurb:
-      "Things people are pursuing over time: careers, studies, skills, fitness, long projects, and the slow work of transformation.",
+    "slug": "learning",
+    "index": "02",
+    "label": "Learning & Growth",
+    "shortLabel": "Growth",
+    "tagline": "Share what life has taught you.",
+    "path": "/learning",
+    "blurb": "Books, education, skills, psychology, mindset and personal development.",
+    "topics": [
+      "Books",
+      "Life Lessons",
+      "Mindset",
+      "Education",
+      "Psychology",
+      "Productivity",
+      "Skills",
+      "Self-improvement"
+    ]
   },
   {
-    slug: "ideas",
-    index: "03",
-    label: "Ideas",
-    tagline: "Explore what you're imagining.",
-    path: "/ideas",
-    blurb:
-      "Thoughts and possibilities — startups, opinions, problems worth solving, and every 'what if?' that won't leave you alone.",
+    "slug": "creativity",
+    "index": "03",
+    "label": "Creativity",
+    "shortLabel": "Creativity",
+    "tagline": "Show what you create.",
+    "path": "/creativity",
+    "blurb": "Photography, paintings, poetry, sketches, design, music and creative projects.",
+    "topics": [
+      "Painting",
+      "Photography",
+      "Poetry",
+      "Sketching",
+      "Design",
+      "Music",
+      "Filmmaking",
+      "Digital Art"
+    ]
   },
   {
-    slug: "creativity",
-    index: "04",
-    label: "Creativity",
-    tagline: "Show what you create.",
-    path: "/creativity",
-    blurb:
-      "Art, photography, sketches, poetry, music, design and the creative projects behind them.",
+    "slug": "ideas",
+    "index": "04",
+    "label": "Ideas & Perspectives",
+    "shortLabel": "Ideas",
+    "tagline": "Think differently. Ask better questions.",
+    "path": "/ideas",
+    "blurb": "Opinions, philosophical questions, society, technology, innovation and what-if scenarios.",
+    "topics": [
+      "What If?",
+      "Opinions",
+      "Philosophy",
+      "Society",
+      "Innovation",
+      "Technology",
+      "Future",
+      "Debates"
+    ]
   },
   {
-    slug: "learning",
-    index: "05",
-    label: "Learning & Growth",
-    tagline: "Share what you're becoming.",
-    path: "/learning",
-    blurb: "Books, skills, lessons, mistakes, mindset and the quiet discipline of getting better.",
+    "slug": "journeys",
+    "index": "05",
+    "label": "Journeys",
+    "shortLabel": "Journeys",
+    "tagline": "Document the process, not just the destination.",
+    "path": "/journeys",
+    "blurb": "Personal projects, career paths, learning, challenges and ongoing transformations.",
+    "topics": [
+      "Career",
+      "Fitness",
+      "Learning",
+      "Building in Public",
+      "Personal Growth",
+      "Travel",
+      "Challenges"
+    ]
   },
+  {
+    "slug": "business",
+    "index": "06",
+    "label": "Business & Startups",
+    "shortLabel": "Business",
+    "tagline": "Understand how ideas become businesses.",
+    "path": "/business",
+    "blurb": "Business models, startup failures, entrepreneurship, leadership and evidence-based case studies.",
+    "topics": [
+      "Startups",
+      "Business Models",
+      "Failure Stories",
+      "Case Studies",
+      "Marketing",
+      "Leadership",
+      "Entrepreneurship",
+      "Finance"
+    ]
+  },
+  {
+    "slug": "people",
+    "index": "07",
+    "label": "People & Legacies",
+    "shortLabel": "People",
+    "tagline": "Discover the lives behind the achievements.",
+    "path": "/people",
+    "blurb": "Biographies, scientists, artists, entrepreneurs, athletes and unsung heroes.",
+    "topics": [
+      "Entrepreneurs",
+      "Scientists",
+      "Artists",
+      "Athletes",
+      "Innovators",
+      "Historical Figures",
+      "Unsung Heroes"
+    ]
+  }
 ];
 
-export const CATEGORY_BY_SLUG: Record<CategorySlug, CategoryMeta> = CATEGORIES.reduce(
-  (acc, category) => {
-    acc[category.slug] = category;
-    return acc;
-  },
-  {} as Record<CategorySlug, CategoryMeta>,
-);
+export const CATEGORY_BY_SLUG = Object.fromEntries(CATEGORIES.map(category => [category.slug, category])) as Record<CategorySlug, CategoryMeta>;
 
 export function categoryLabel(slug: string): string {
   return CATEGORY_BY_SLUG[slug as CategorySlug]?.label ?? slug;

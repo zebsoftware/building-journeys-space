@@ -31,7 +31,7 @@ export function Header() {
 
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-6 text-sm text-inksoft lg:flex"
+          className="hidden items-center gap-6 text-sm text-inksoft xl:flex"
         >
           {CATEGORIES.map((category) => (
             <Link
@@ -40,7 +40,7 @@ export function Header() {
               className="underline-link transition-colors hover:text-ink"
               activeProps={{ className: "text-ink" }}
             >
-              {category.label}
+              {category.shortLabel}
             </Link>
           ))}
         </nav>
@@ -87,7 +87,7 @@ export function Header() {
 
           <button
             type="button"
-            className="ml-1 grid size-9 place-items-center rounded-full text-inksoft lg:hidden"
+            className="ml-1 grid size-9 place-items-center rounded-full text-inksoft xl:hidden"
             aria-label="Menu"
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -102,7 +102,7 @@ export function Header() {
         id="mobile-menu"
         aria-label="Mobile navigation"
         hidden={!open}
-        className="border-t border-line bg-background lg:hidden"
+        className="border-t border-line bg-background xl:hidden"
       >
         <div className="mx-auto flex max-w-[1200px] flex-col gap-1 px-6 py-4">
           {CATEGORIES.map((category) => (
