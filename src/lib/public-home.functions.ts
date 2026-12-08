@@ -20,11 +20,14 @@ export const loadPublicHome = createServerFn({ method: "GET" }).handler(async ()
     return rows?.filter((post) => post.status === "published") ?? null;
   }
 
-  const [latest, journeys, ideas, creativity] = await Promise.all([
+  const [latest, journeys, ideas, creativity, learning, business, people] = await Promise.all([
     list(4),
     list(3, "journeys"),
     list(4, "ideas"),
     list(6, "creativity"),
+    list(4, "learning"),
+    list(4, "business"),
+    list(4, "people"),
   ]);
-  return { latest, journeys, ideas, creativity };
+  return { latest, journeys, ideas, creativity, learning, business, people };
 });
