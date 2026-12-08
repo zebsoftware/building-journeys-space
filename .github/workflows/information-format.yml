@@ -1,0 +1,40 @@
+name: Information page formatting
+on:
+  push:
+    branches: ['feature/site-information']
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx eslint . --fix
+      - name: Emit formatting changes
+        if: always()
+        run: |
+          node --input-type=module <<'JS'
+          import { execFileSync } from 'node:child_process';
+          import { readFileSync } from 'node:fs';
+          const files = execFileSync('git', ['diff','--name-only','-z']).toString().split('\0').filter(Boolean);
+          for (const path of files) {
+            if (!/^src\/.+\.tsx?$/.test(path)) continue;
+            const parts = readFileSync(path).toString('base64').match(/.{1,3000}/g) || [];
+            for (let i=0;i<parts.length;i++) console.log('REPAIR_FILE '+JSON.stringify({path,i,total:parts.length,data:parts[i]}));
+          }
+          JS
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: placeholder-build-only
+          SUPABASE_URL: https://example.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: placeholder-build-only
+          SUPABASE_SERVICE_ROLE_KEY: placeholder-build-only
