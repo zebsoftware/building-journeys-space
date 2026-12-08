@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { PolicyLinks } from "@/components/site/InformationPage";
 import { Container, SiteLayout } from "@/components/site/SiteLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -154,6 +155,8 @@ function AuthPage() {
                 : "Sign in"}
           </button>
         </div>
+
+        {mode !== "reset" && <PolicyLinks />}
 
         <div className="mt-8 flex flex-col gap-2 text-sm text-inksoft">
           {mode !== "signup" ? (

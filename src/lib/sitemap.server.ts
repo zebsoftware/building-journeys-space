@@ -10,6 +10,10 @@ const publicPaths = [
   "/learning",
   "/business",
   "/people",
+  "/about",
+  "/contact",
+  "/privacy",
+  "/terms",
 ];
 const batchSize = 500;
 const maxUrls = 50_000;
