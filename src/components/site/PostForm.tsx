@@ -4,7 +4,10 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Container, SiteLayout } from "@/components/site/SiteLayout";
-import { CATEGORIES, type CategorySlug } from "@/lib/categories";
+import { CATEGORIES, CATEGORY_BY_SLUG, type CategorySlug } from "@/lib/categories";
+import { SafeArticle } from "@/components/site/SafeArticle";
+import { draftKey, draftSchema, validateDraft, writingPrompts } from "@/lib/publishing";
+import { safeWebUrl } from "@/lib/safe-url";
 import { readingMinutes, slugify } from "@/lib/format";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -47,6 +50,20 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
   const [draft, setDraft] = useState<PostDraft>(() => toDraft(existing));
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
+  const [preview, setPreview] = useState(false);
+  const [recovery, setRecovery] = useState<PostDraft | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const [editorVersion, setEditorVersion] = useState(0);
+  const storageKey = user ? draftKey(user.id, existing?.id) : null;
+  useEffect(() => {
+    if (!storageKey) return;
+    try { const raw = sessionStorage.getItem(storageKey); if (raw) { const parsed = draftSchema.safeParse(JSON.parse(raw)); if (parsed.success) setRecovery(parsed.data); } } catch { /* local storage unavailable */ }
+  }, [storageKey]);
+  useEffect(() => {
+    if (!storageKey || !dirty || recovery) return;
+    try { sessionStorage.setItem(storageKey, JSON.stringify(draft)); } catch { /* local storage unavailable */ }
+  }, [storageKey, dirty, recovery, draft]);
+  const clearRecovery = () => { if (storageKey) { try { sessionStorage.removeItem(storageKey); } catch { /* local storage unavailable */ } } setRecovery(null); setDirty(false); };
 
   const [uploading, setUploading] = useState(false);
   const [editorUploading, setEditorUploading] = useState(false);
@@ -64,6 +81,7 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
   }, [previewUrl]);
 
   const set = <K extends keyof PostDraft>(key: K, value: PostDraft[K]) => {
+    setDirty(true);
     setDraft((current) => ({
       ...current,
       [key]: value,
@@ -90,7 +108,7 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
   };
 
   const save = async (status: "draft" | "published") => {
-    if (busyRef.current) return;
+    if (busyRef.current || recovery) return;
 
     if (editorUploadingRef.current) {
       toast.error("Please finish uploading the blog image first.");
@@ -102,8 +120,9 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
       return;
     }
 
-    if (!draft.title.trim()) {
-      toast.error("Give your post a title.");
+    const validation = validateDraft(draft, status === "published" && !(selectedImage && draft.category === "creativity"));
+    if (validation) {
+      toast.error(validation);
       return;
     }
 
@@ -115,6 +134,7 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
 
       // Upload cover image from the user's gallery.
       if (selectedImage) {
+        if (!window.confirm("Uploaded images are public, even in drafts. Continue?")) return;
         setUploading(true);
 
         coverImage = await uploadImage(selectedImage, user.id, "cover");
@@ -130,7 +150,7 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
           .split(",")
           .map((tag) => tag.trim())
           .filter(Boolean),
-        cover_image: coverImage || null,
+        cover_image: safeWebUrl(coverImage) ?? null,
         reflection_prompt: draft.reflectionPrompt.trim() || null,
         day_number: draft.dayNumber ? Number(draft.dayNumber) : null,
         content: draft.content,
@@ -141,9 +161,10 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
       };
 
       if (existing) {
-        const { error } = await supabase.from("posts").update(payload).eq("id", existing.id);
+        const { error } = await supabase.from("posts").update(payload).eq("id", existing.id).select("id").single();
 
         if (error) throw error;
+        clearRecovery();
 
         toast.success(
           status === "published" ? "Post updated successfully" : "Draft saved successfully",
@@ -180,9 +201,9 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
         );
       }
 
-      void queryClient.invalidateQueries({ queryKey: ["posts"] });
+      void queryClient.invalidateQueries();
       if (existing) void queryClient.invalidateQueries({ queryKey: ["post", existing.slug] });
-      set("coverImage", coverImage);
+      setDraft(current => ({ ...current, coverImage }));
       setSelectedImage(null);
       setPreviewUrl(null);
     } catch (error) {
@@ -231,7 +252,7 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
     );
   }
 
-  const savingDisabled = busy || uploading || editorUploading;
+  const savingDisabled = busy || uploading || editorUploading || Boolean(recovery);
 
   return (
     <SiteLayout>
@@ -241,7 +262,8 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
             {existing ? "Edit post" : "Write a post"}
           </h1>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={savingDisabled} onClick={() => setPreview(v => !v)} className="rounded-full border border-line px-5 py-2.5 text-sm">{preview ? "Return to editor" : "Preview"}</button>
             <button
               type="button"
               disabled={savingDisabled}
@@ -268,6 +290,9 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
           </div>
         </div>
 
+        {recovery && <div className="mt-5 rounded-xl border border-line p-4 text-sm">Unsaved writing found in this tab.<div className="mt-3 flex gap-3"><button type="button" className="underline-link" onClick={() => { setDraft(recovery); setRecovery(null); setDirty(true); setEditorVersion(v => v + 1); }}>Restore draft</button><button type="button" className="underline-link" onClick={clearRecovery}>Discard backup</button></div></div>}
+        {dirty && !recovery && <p className="mt-3 text-xs text-inksoft">Local draft recovery is limited to this tab; selected files are not backed up.</p>}
+        <fieldset disabled={savingDisabled} className={preview ? "hidden" : ""}>
         <div className="mt-8 grid gap-5 sm:grid-cols-2">
           <label className="block sm:col-span-2">
             <span className={labelClass}>Title</span>
@@ -303,6 +328,7 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
                 </option>
               ))}
             </select>
+            <span className="mt-2 block text-xs text-inksoft">Suggested topics: {CATEGORY_BY_SLUG[draft.category].topics.join(" · ")}</span>
           </label>
 
           <label className="block">
@@ -371,6 +397,7 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
           </label>
         </div>
 
+        <details className="mt-6 rounded-xl border border-line p-4 text-sm"><summary>Optional writing guide</summary><ol className="mt-3 list-decimal pl-5">{writingPrompts[draft.category].map(prompt => <li key={prompt}>{prompt}</li>)}</ol></details>
         {/* BLOG CONTENT EDITOR WITH GALLERY UPLOAD */}
         <div className="mt-8">
           <Suspense
@@ -381,6 +408,8 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
             }
           >
             <Editor
+              key={editorVersion}
+              disabled={savingDisabled}
               value={draft.content}
               onChange={(html) => set("content", html)}
               onUploadingChange={handleEditorUploading}
@@ -393,6 +422,8 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
             </p>
           )}
         </div>
+        </fieldset>
+        {preview && <article className="mt-8 rounded-xl border border-line p-6"><p className="text-xs uppercase text-ember">{CATEGORY_BY_SLUG[draft.category].label} · Preview</p><h1 className="mt-3 font-display text-4xl">{draft.title || "Untitled"}</h1><p className="mt-4 text-inksoft">{draft.subtitle}</p>{(previewUrl || safeWebUrl(draft.coverImage)) && <img src={previewUrl || safeWebUrl(draft.coverImage)} alt={draft.title} className="mt-6 w-full rounded-xl" />}<SafeArticle html={draft.content} /></article>}
       </Container>
     </SiteLayout>
   );
