@@ -25,6 +25,22 @@ import { Route as EditIdRouteImport } from './routes/edit.$id'
 import { Route as PostSlugRouteImport } from './routes/post.$slug'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 
+import { Route as BusinessRouteImport } from './routes/business'
+
+const BusinessRoute = BusinessRouteImport.update({
+  id: '/business',
+  path: '/business',
+  getParentRoute: () => rootRouteImport,
+} as any)
+
+import { Route as PeopleRouteImport } from './routes/people'
+
+const PeopleRoute = PeopleRouteImport.update({
+  id: '/people',
+  path: '/people',
+  getParentRoute: () => rootRouteImport,
+} as any)
+
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -112,6 +128,8 @@ export interface FileRoutesByFullPath {
   '/learning': typeof LearningRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/business': typeof BusinessRoute
+  '/people': typeof PeopleRoute
   '/stories': typeof StoriesRoute
   '/write': typeof WriteRoute
   '/edit/$id': typeof EditIdRoute
@@ -129,6 +147,8 @@ export interface FileRoutesByTo {
   '/learning': typeof LearningRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/business': typeof BusinessRoute
+  '/people': typeof PeopleRoute
   '/stories': typeof StoriesRoute
   '/write': typeof WriteRoute
   '/edit/$id': typeof EditIdRoute
@@ -147,6 +167,8 @@ export interface FileRoutesById {
   '/learning': typeof LearningRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/business': typeof BusinessRoute
+  '/people': typeof PeopleRoute
   '/stories': typeof StoriesRoute
   '/write': typeof WriteRoute
   '/edit/$id': typeof EditIdRoute
@@ -166,6 +188,8 @@ export interface FileRouteTypes {
     | '/learning'
     | '/reset-password'
     | '/search'
+    | '/business'
+    | '/people'
     | '/stories'
     | '/write'
     | '/edit/$id'
@@ -183,6 +207,8 @@ export interface FileRouteTypes {
     | '/learning'
     | '/reset-password'
     | '/search'
+    | '/business'
+    | '/people'
     | '/stories'
     | '/write'
     | '/edit/$id'
@@ -200,6 +226,8 @@ export interface FileRouteTypes {
     | '/learning'
     | '/reset-password'
     | '/search'
+    | '/business'
+    | '/people'
     | '/stories'
     | '/write'
     | '/edit/$id'
@@ -218,6 +246,8 @@ export interface RootRouteChildren {
   LearningRoute: typeof LearningRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
+  BusinessRoute: typeof BusinessRoute
+  PeopleRoute: typeof PeopleRoute
   StoriesRoute: typeof StoriesRoute
   WriteRoute: typeof WriteRoute
   EditIdRoute: typeof EditIdRoute
@@ -297,6 +327,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/business': {
+      id: '/business'
+      path: '/business'
+      fullPath: '/business'
+      preLoaderRoute: typeof BusinessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/people': {
+      id: '/people'
+      path: '/people'
+      fullPath: '/people'
+      preLoaderRoute: typeof PeopleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stories': {
       id: '/stories'
       path: '/stories'
@@ -346,6 +390,8 @@ const rootRouteChildren: RootRouteChildren = {
   LearningRoute: LearningRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
+  BusinessRoute: BusinessRoute,
+  PeopleRoute: PeopleRoute,
   StoriesRoute: StoriesRoute,
   WriteRoute: WriteRoute,
   EditIdRoute: EditIdRoute,

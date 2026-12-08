@@ -55,5 +55,5 @@ function EditPage() {
     );
   }
 
-  return <PostForm existing={data} />;
+  return <PostForm key={`${user.id}:${data.id}`} existing={data} />;
 }

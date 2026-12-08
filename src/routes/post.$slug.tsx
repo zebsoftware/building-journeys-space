@@ -105,7 +105,12 @@ function PostPage() {
     staleTime: !user && publicPost ? 30_000 : 0,
   });
 
-  const post = queriedPost === undefined ? publicPost : queriedPost;
+  const candidate = queriedPost === undefined ? publicPost : queriedPost;
+  const post =
+    candidate?.status === "published" ||
+    (!loading && user && candidate && (candidate.author_id === user.id || isAdmin))
+      ? candidate
+      : null;
   const published = post?.status === "published";
   useEffect(() => {
     if (published) void incrementViews(slug);
@@ -114,13 +119,13 @@ function PostPage() {
   const { data: comments = [] } = useQuery({
     queryKey: ["comments", post?.id, user?.id ?? null],
     queryFn: () => fetchComments(post!.id),
-    enabled: Boolean(post?.id),
+    enabled: !loading && Boolean(post?.id) && published,
   });
 
   const { data: engagement } = useQuery({
     queryKey: ["engagement", post?.id, user?.id ?? null],
     queryFn: () => fetchEngagement(post!.id, user?.id ?? null),
-    enabled: Boolean(post?.id),
+    enabled: !loading && Boolean(post?.id) && published,
   });
 
   const { data: related = [] } = useQuery({
@@ -214,6 +219,7 @@ function PostPage() {
               <button
                 type="button"
                 onClick={() => {
+                  if (!published) return;
                   if (!user) {
                     toast.error("Sign in to like posts.");
                     return;
@@ -230,6 +236,7 @@ function PostPage() {
               <button
                 type="button"
                 onClick={() => {
+                  if (!published) return;
                   if (!user) {
                     toast.error("Sign in to save posts.");
                     return;
@@ -323,7 +330,7 @@ function PostPage() {
             <MessageCircle className="size-5 text-ember" /> {post.comment_count} responses
           </h2>
 
-          {user ? (
+          {user && published ? (
             <div className="mt-6">
               <textarea
                 value={draft}

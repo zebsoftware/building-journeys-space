@@ -1,7 +1,16 @@
 import { fetchPublicPostRows } from "./public-posts.server";
 
 const origin = "https://thefounderblogs.com";
-const publicPaths = ["/", "/stories", "/journeys", "/ideas", "/creativity", "/learning"];
+const publicPaths = [
+  "/",
+  "/stories",
+  "/journeys",
+  "/ideas",
+  "/creativity",
+  "/learning",
+  "/business",
+  "/people",
+];
 const batchSize = 500;
 const maxUrls = 50_000;
 const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;

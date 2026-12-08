@@ -295,7 +295,8 @@ export type Database = {
     };
     Enums: {
       app_role: "admin" | "moderator" | "user";
-      post_category: "stories" | "journeys" | "ideas" | "creativity" | "learning";
+      post_category:
+        "stories" | "journeys" | "ideas" | "creativity" | "learning" | "business" | "people";
       post_status: "draft" | "published";
     };
     CompositeTypes: {
@@ -419,7 +420,15 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "moderator", "user"],
-      post_category: ["stories", "journeys", "ideas", "creativity", "learning"],
+      post_category: [
+        "stories",
+        "journeys",
+        "ideas",
+        "creativity",
+        "learning",
+        "business",
+        "people",
+      ],
       post_status: ["draft", "published"],
     },
   },

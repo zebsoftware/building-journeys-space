@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { Container, SiteLayout } from "@/components/site/SiteLayout";
@@ -16,10 +16,18 @@ export function CategoryPage({ slug }: { slug: CategorySlug }) {
   const meta = CATEGORY_BY_SLUG[slug];
   const [sort, setSort] = useState<Sort>("latest");
 
-  const { data: posts = [], isLoading } = useQuery({
-    queryKey: ["posts", slug, sort],
-    queryFn: () => fetchPosts({ category: slug, sort }),
-  });
+  const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useInfiniteQuery({
+      queryKey: ["posts", slug, sort],
+      initialPageParam: 0,
+      queryFn: ({ pageParam }) =>
+        fetchPosts({ category: slug, sort, limit: 30, offset: pageParam }),
+      getNextPageParam: (last, pages) => (last.length === 30 ? pages.length * 30 : undefined),
+    });
+
+  const posts = Array.from(
+    new Map((data?.pages.flat() ?? []).map((post) => [post.id, post])).values(),
+  );
 
   return (
     <SiteLayout>
@@ -28,6 +36,16 @@ export function CategoryPage({ slug }: { slug: CategorySlug }) {
           <p className="font-display text-sm text-ember">{meta.index}</p>
           <h1 className="mt-4 font-display text-5xl tracking-tight">{meta.label}</h1>
           <p className="mt-4 max-w-[58ch] text-lg leading-relaxed text-inksoft">{meta.blurb}</p>
+          <div className="mt-6 flex flex-wrap gap-2" aria-label="Suggested topics">
+            {meta.topics.map((topic) => (
+              <span
+                key={topic}
+                className="rounded-full border border-line px-3 py-1 text-xs text-inksoft"
+              >
+                {topic}
+              </span>
+            ))}
+          </div>
         </Container>
       </section>
 
@@ -45,11 +63,15 @@ export function CategoryPage({ slug }: { slug: CategorySlug }) {
               {option.label}
             </button>
           ))}
-          <span className="ml-auto text-sm text-inksoft">{posts.length} posts</span>
+          <span className="ml-auto text-sm text-inksoft">{posts.length} shown</span>
         </div>
 
         {isLoading ? (
           <p className="py-16 text-center text-sm text-inksoft">Loading…</p>
+        ) : isError ? (
+          <p role="alert" className="py-16 text-center text-sm text-inksoft">
+            Could not load posts. Please refresh.
+          </p>
         ) : posts.length === 0 ? (
           <p className="py-16 text-center text-sm text-inksoft">
             Nothing here yet — this could be your story.
@@ -71,6 +93,18 @@ export function CategoryPage({ slug }: { slug: CategorySlug }) {
             {posts.map((post) => (
               <PostRowItem key={post.id} post={post} />
             ))}
+          </div>
+        )}
+        {hasNextPage && (
+          <div className="mt-8 text-center">
+            <button
+              type="button"
+              disabled={isFetchingNextPage}
+              onClick={() => void fetchNextPage()}
+              className="rounded-full border border-line px-6 py-3 text-sm disabled:opacity-50"
+            >
+              {isFetchingNextPage ? "Loading…" : "Load more"}
+            </button>
           </div>
         )}
       </Container>

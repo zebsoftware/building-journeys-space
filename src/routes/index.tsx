@@ -14,6 +14,7 @@ import { loadPublicHome } from "@/lib/public-home.functions";
 export const Route = createFileRoute("/")({
   head: () => ({
     links: [
+      { rel: "canonical", href: "https://thefounderblogs.com/" },
       { rel: "preload", href: heroFont, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
     ],
     meta: [
@@ -86,7 +87,7 @@ function Index() {
           <h2 id="category-heading" className="sr-only">
             Browse by category
           </h2>
-          <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
             {CATEGORIES.map((category) => (
               <Link
                 key={category.slug}
@@ -168,7 +169,7 @@ function Index() {
 }
 
 function HomeFeed({ posts }: { posts: Awaited<ReturnType<typeof loadPublicHome>> }) {
-  const { latest, journeys, ideas, creativity } = posts;
+  const { latest, journeys, ideas, creativity, learning, business, people } = posts;
   return (
     <>
       {/* Featured */}
@@ -241,6 +242,40 @@ function HomeFeed({ posts }: { posts: Awaited<ReturnType<typeof loadPublicHome>>
         </section>
       ) : null}
 
+      {(
+        [
+          { path: "/learning", title: "Learning & Growth", entries: learning },
+          { path: "/business", title: "Business & Startups", entries: business },
+          { path: "/people", title: "People & Legacies", entries: people },
+        ] as const
+      ).map(({ path, title, entries }) => (
+        <section key={path} className="border-b border-line">
+          <Container className="py-16">
+            <SectionHeading
+              eyebrow="Discover"
+              title={title}
+              action={
+                <Link to={path} className="underline-link text-sm text-inksoft">
+                  Browse all
+                </Link>
+              }
+            />
+            {entries?.length ? (
+              <div className="grid gap-x-10 md:grid-cols-2">
+                {entries.map((post) => (
+                  <PostRowItem key={post.id} post={post} />
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-inksoft">
+                {entries === null
+                  ? "Posts are temporarily unavailable."
+                  : "No posts here yet. Share your perspective."}
+              </p>
+            )}
+          </Container>
+        </section>
+      ))}
       {/* Creativity */}
       {creativity?.length ? (
         <section className="border-b border-line">

@@ -35,9 +35,9 @@ function AdminPage() {
   const { isAdmin, loading, user } = useAuth();
   const qc = useQueryClient();
 
-  const { data: siteStats } = useQuery({
+  const { data: siteStats, isError: statsError } = useQuery({
     queryKey: ["admin-stats", user?.id],
-    enabled: isAdmin,
+    enabled: !loading && Boolean(user) && isAdmin,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("admin_site_stats" as never);
       if (error) throw error;
@@ -71,7 +71,7 @@ function AdminPage() {
       if (error) throw error;
       return (data ?? []) as unknown as PostRow[];
     },
-    enabled: isAdmin,
+    enabled: !loading && Boolean(user) && isAdmin,
   });
 
   const { data: reports = [] } = useQuery({
@@ -84,12 +84,12 @@ function AdminPage() {
       if (error) throw error;
       return (data ?? []) as ReportRow[];
     },
-    enabled: isAdmin,
+    enabled: !loading && Boolean(user) && isAdmin,
   });
 
   const { data: comments = [] } = useQuery({
     queryKey: ["admin-comments", user?.id],
-    enabled: isAdmin,
+    enabled: !loading && Boolean(user) && isAdmin,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("comments")
@@ -191,6 +191,11 @@ function AdminPage() {
           ))}
         </div>
 
+        {statsError && (
+          <p role="alert" className="mt-4 text-sm text-destructive">
+            Statistics unavailable. Other moderation tools remain accessible.
+          </p>
+        )}
         <h2 className="mt-14 border-b border-line pb-4 font-display text-2xl">Posts</h2>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">

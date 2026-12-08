@@ -1,10 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
 import { toast } from "sonner";
 
+import { safeWebUrl } from "@/lib/safe-url";
 import { useAuth } from "@/hooks/useAuth";
 import { uploadCoverImage } from "@/lib/cover-upload";
 
@@ -22,6 +23,7 @@ import {
 
 type Props = {
   value: string;
+  disabled?: boolean;
   onChange: (html: string) => void;
   placeholder?: string;
   onUploadingChange?: (uploading: boolean) => void;
@@ -29,6 +31,7 @@ type Props = {
 
 export function Editor({
   value,
+  disabled = false,
   onChange,
   placeholder = "Tell the story…",
   onUploadingChange,
@@ -54,8 +57,13 @@ export function Editor({
     },
   });
 
+  useEffect(() => {
+    editor?.setEditable(!disabled);
+  }, [editor, disabled]);
+
   const handleImageUpload = async (file?: File) => {
-    if (!file || !editor || uploadingRef.current) return;
+    if (!file || !editor || disabled || uploadingRef.current) return;
+    if (!window.confirm("Uploaded images are public, even in drafts. Continue?")) return;
 
     if (!user) {
       toast.error("Please sign in before uploading images.");
@@ -197,7 +205,7 @@ export function Editor({
           className={btn(editor.isActive("link"))}
           aria-label="Add link"
           onClick={() => {
-            const url = window.prompt("Link URL");
+            const url = safeWebUrl(window.prompt("Link URL"));
 
             if (url) {
               editor

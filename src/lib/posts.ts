@@ -65,6 +65,7 @@ function applySort<T>(query: T, sort: Sort): T {
 export async function fetchPosts(options: {
   category?: CategorySlug;
   limit?: number;
+  offset?: number;
   search?: string;
   sort?: Sort;
 }): Promise<PostSummary[]> {
@@ -72,11 +73,16 @@ export async function fetchPosts(options: {
 
   if (options.category) query = query.eq("category", options.category);
   if (options.search && options.search.trim()) {
-    const term = options.search.trim().replace(/[%,()]/g, " ");
+    const term = options.search
+      .trim()
+      .slice(0, 120)
+      .replace(/[^\p{L}\p{N}\s-]/gu, " ");
     query = query.or(`title.ilike.%${term}%,subtitle.ilike.%${term}%,content.ilike.%${term}%`);
   }
   query = applySort(query, options.sort ?? "latest");
-  if (options.limit) query = query.limit(options.limit);
+  const limit = Math.max(1, Math.min(100, options.limit ?? 30));
+  const offset = Math.max(0, options.offset ?? 0);
+  query = query.order("id", { ascending: true }).range(offset, offset + limit - 1);
 
   const { data, error } = await query;
   if (error) throw error;
