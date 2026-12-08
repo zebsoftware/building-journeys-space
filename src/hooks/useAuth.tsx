@@ -91,20 +91,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       try {
-      const { supabase } = await import("@/integrations/supabase/client");
-      if (request !== profileRequest.current || currentId.current !== id) return;
-      const [{ data: profileRow, error: profileError }, { data: roleRows, error: roleError }] = await Promise.all([
-        supabase.from("profiles").select("*").eq("id", id).maybeSingle(),
-        supabase.from("user_roles").select("role").eq("user_id", id),
-      ]);
-      if (request !== profileRequest.current || currentId.current !== id) return;
-      setIdentity({
-        userId: id,
-        profile: profileError ? null : (profileRow as Profile | null) ?? null,
-        isAdmin: !roleError && Boolean(roleRows?.some((row) => row.role === "admin")),
-      });
+        const { supabase } = await import("@/integrations/supabase/client");
+        if (request !== profileRequest.current || currentId.current !== id) return;
+        const [{ data: profileRow, error: profileError }, { data: roleRows, error: roleError }] =
+          await Promise.all([
+            supabase.from("profiles").select("*").eq("id", id).maybeSingle(),
+            supabase.from("user_roles").select("role").eq("user_id", id),
+          ]);
+        if (request !== profileRequest.current || currentId.current !== id) return;
+        setIdentity({
+          userId: id,
+          profile: profileError ? null : ((profileRow as Profile | null) ?? null),
+          isAdmin: !roleError && Boolean(roleRows?.some((row) => row.role === "admin")),
+        });
       } catch {
-        if (request === profileRequest.current && currentId.current === id) setIdentity({ userId: id, profile: null, isAdmin: false });
+        if (request === profileRequest.current && currentId.current === id)
+          setIdentity({ userId: id, profile: null, isAdmin: false });
       }
     },
     [],

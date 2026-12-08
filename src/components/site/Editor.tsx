@@ -57,7 +57,9 @@ export function Editor({
     },
   });
 
-  useEffect(() => { editor?.setEditable(!disabled); }, [editor, disabled]);
+  useEffect(() => {
+    editor?.setEditable(!disabled);
+  }, [editor, disabled]);
 
   const handleImageUpload = async (file?: File) => {
     if (!file || !editor || disabled || uploadingRef.current) return;

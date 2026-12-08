@@ -106,7 +106,11 @@ function PostPage() {
   });
 
   const candidate = queriedPost === undefined ? publicPost : queriedPost;
-  const post = candidate?.status === "published" || (!loading && user && candidate && (candidate.author_id === user.id || isAdmin)) ? candidate : null;
+  const post =
+    candidate?.status === "published" ||
+    (!loading && user && candidate && (candidate.author_id === user.id || isAdmin))
+      ? candidate
+      : null;
   const published = post?.status === "published";
   useEffect(() => {
     if (published) void incrementViews(slug);

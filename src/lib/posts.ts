@@ -73,7 +73,10 @@ export async function fetchPosts(options: {
 
   if (options.category) query = query.eq("category", options.category);
   if (options.search && options.search.trim()) {
-    const term = options.search.trim().slice(0, 120).replace(/[^\p{L}\p{N}\s-]/gu, " ");
+    const term = options.search
+      .trim()
+      .slice(0, 120)
+      .replace(/[^\p{L}\p{N}\s-]/gu, " ");
     query = query.or(`title.ilike.%${term}%,subtitle.ilike.%${term}%,content.ilike.%${term}%`);
   }
   query = applySort(query, options.sort ?? "latest");

@@ -191,7 +191,11 @@ function AdminPage() {
           ))}
         </div>
 
-        {statsError && <p role="alert" className="mt-4 text-sm text-destructive">Statistics unavailable. Other moderation tools remain accessible.</p>}
+        {statsError && (
+          <p role="alert" className="mt-4 text-sm text-destructive">
+            Statistics unavailable. Other moderation tools remain accessible.
+          </p>
+        )}
         <h2 className="mt-14 border-b border-line pb-4 font-display text-2xl">Posts</h2>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">

@@ -1,4 +1,5 @@
-export type CategorySlug = "stories" | "learning" | "creativity" | "ideas" | "journeys" | "business" | "people";
+export type CategorySlug =
+  "stories" | "learning" | "creativity" | "ideas" | "journeys" | "business" | "people";
 
 export type CategoryMeta = {
   slug: CategorySlug;
@@ -13,14 +14,15 @@ export type CategoryMeta = {
 
 export const CATEGORIES: CategoryMeta[] = [
   {
-    "slug": "stories",
-    "index": "01",
-    "label": "Life & Stories",
-    "shortLabel": "Life",
-    "tagline": "Share the moments that made you.",
-    "path": "/stories",
-    "blurb": "University life, relationships, friendship, family, travel, humor, real experiences and clearly labeled fiction.",
-    "topics": [
+    slug: "stories",
+    index: "01",
+    label: "Life & Stories",
+    shortLabel: "Life",
+    tagline: "Share the moments that made you.",
+    path: "/stories",
+    blurb:
+      "University life, relationships, friendship, family, travel, humor, real experiences and clearly labeled fiction.",
+    topics: [
       "University Life",
       "Love & Relationships",
       "Friendship",
@@ -28,18 +30,18 @@ export const CATEGORIES: CategoryMeta[] = [
       "Travel",
       "Real Stories",
       "Humor",
-      "Fiction"
-    ]
+      "Fiction",
+    ],
   },
   {
-    "slug": "learning",
-    "index": "02",
-    "label": "Learning & Growth",
-    "shortLabel": "Growth",
-    "tagline": "Share what life has taught you.",
-    "path": "/learning",
-    "blurb": "Books, education, skills, psychology, mindset and personal development.",
-    "topics": [
+    slug: "learning",
+    index: "02",
+    label: "Learning & Growth",
+    shortLabel: "Growth",
+    tagline: "Share what life has taught you.",
+    path: "/learning",
+    blurb: "Books, education, skills, psychology, mindset and personal development.",
+    topics: [
       "Books",
       "Life Lessons",
       "Mindset",
@@ -47,18 +49,18 @@ export const CATEGORIES: CategoryMeta[] = [
       "Psychology",
       "Productivity",
       "Skills",
-      "Self-improvement"
-    ]
+      "Self-improvement",
+    ],
   },
   {
-    "slug": "creativity",
-    "index": "03",
-    "label": "Creativity",
-    "shortLabel": "Creativity",
-    "tagline": "Show what you create.",
-    "path": "/creativity",
-    "blurb": "Photography, paintings, poetry, sketches, design, music and creative projects.",
-    "topics": [
+    slug: "creativity",
+    index: "03",
+    label: "Creativity",
+    shortLabel: "Creativity",
+    tagline: "Show what you create.",
+    path: "/creativity",
+    blurb: "Photography, paintings, poetry, sketches, design, music and creative projects.",
+    topics: [
       "Painting",
       "Photography",
       "Poetry",
@@ -66,18 +68,19 @@ export const CATEGORIES: CategoryMeta[] = [
       "Design",
       "Music",
       "Filmmaking",
-      "Digital Art"
-    ]
+      "Digital Art",
+    ],
   },
   {
-    "slug": "ideas",
-    "index": "04",
-    "label": "Ideas & Perspectives",
-    "shortLabel": "Ideas",
-    "tagline": "Think differently. Ask better questions.",
-    "path": "/ideas",
-    "blurb": "Opinions, philosophical questions, society, technology, innovation and what-if scenarios.",
-    "topics": [
+    slug: "ideas",
+    index: "04",
+    label: "Ideas & Perspectives",
+    shortLabel: "Ideas",
+    tagline: "Think differently. Ask better questions.",
+    path: "/ideas",
+    blurb:
+      "Opinions, philosophical questions, society, technology, innovation and what-if scenarios.",
+    topics: [
       "What If?",
       "Opinions",
       "Philosophy",
@@ -85,36 +88,37 @@ export const CATEGORIES: CategoryMeta[] = [
       "Innovation",
       "Technology",
       "Future",
-      "Debates"
-    ]
+      "Debates",
+    ],
   },
   {
-    "slug": "journeys",
-    "index": "05",
-    "label": "Journeys",
-    "shortLabel": "Journeys",
-    "tagline": "Document the process, not just the destination.",
-    "path": "/journeys",
-    "blurb": "Personal projects, career paths, learning, challenges and ongoing transformations.",
-    "topics": [
+    slug: "journeys",
+    index: "05",
+    label: "Journeys",
+    shortLabel: "Journeys",
+    tagline: "Document the process, not just the destination.",
+    path: "/journeys",
+    blurb: "Personal projects, career paths, learning, challenges and ongoing transformations.",
+    topics: [
       "Career",
       "Fitness",
       "Learning",
       "Building in Public",
       "Personal Growth",
       "Travel",
-      "Challenges"
-    ]
+      "Challenges",
+    ],
   },
   {
-    "slug": "business",
-    "index": "06",
-    "label": "Business & Startups",
-    "shortLabel": "Business",
-    "tagline": "Understand how ideas become businesses.",
-    "path": "/business",
-    "blurb": "Business models, startup failures, entrepreneurship, leadership and evidence-based case studies.",
-    "topics": [
+    slug: "business",
+    index: "06",
+    label: "Business & Startups",
+    shortLabel: "Business",
+    tagline: "Understand how ideas become businesses.",
+    path: "/business",
+    blurb:
+      "Business models, startup failures, entrepreneurship, leadership and evidence-based case studies.",
+    topics: [
       "Startups",
       "Business Models",
       "Failure Stories",
@@ -122,30 +126,32 @@ export const CATEGORIES: CategoryMeta[] = [
       "Marketing",
       "Leadership",
       "Entrepreneurship",
-      "Finance"
-    ]
+      "Finance",
+    ],
   },
   {
-    "slug": "people",
-    "index": "07",
-    "label": "People & Legacies",
-    "shortLabel": "People",
-    "tagline": "Discover the lives behind the achievements.",
-    "path": "/people",
-    "blurb": "Biographies, scientists, artists, entrepreneurs, athletes and unsung heroes.",
-    "topics": [
+    slug: "people",
+    index: "07",
+    label: "People & Legacies",
+    shortLabel: "People",
+    tagline: "Discover the lives behind the achievements.",
+    path: "/people",
+    blurb: "Biographies, scientists, artists, entrepreneurs, athletes and unsung heroes.",
+    topics: [
       "Entrepreneurs",
       "Scientists",
       "Artists",
       "Athletes",
       "Innovators",
       "Historical Figures",
-      "Unsung Heroes"
-    ]
-  }
+      "Unsung Heroes",
+    ],
+  },
 ];
 
-export const CATEGORY_BY_SLUG = Object.fromEntries(CATEGORIES.map(category => [category.slug, category])) as Record<CategorySlug, CategoryMeta>;
+export const CATEGORY_BY_SLUG = Object.fromEntries(
+  CATEGORIES.map((category) => [category.slug, category]),
+) as Record<CategorySlug, CategoryMeta>;
 
 export function categoryLabel(slug: string): string {
   return CATEGORY_BY_SLUG[slug as CategorySlug]?.label ?? slug;

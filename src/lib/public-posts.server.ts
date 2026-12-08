@@ -13,7 +13,9 @@ export async function fetchPublicPostRows<T>(
     url.search = new URLSearchParams({ ...params, status: "eq.published" }).toString();
     const headers: Record<string, string> = { apikey: key };
     if (key.startsWith("eyJ")) {
-      const payload = JSON.parse(Buffer.from(key.split(".")[1] ?? "", "base64url").toString("utf8"));
+      const payload = JSON.parse(
+        Buffer.from(key.split(".")[1] ?? "", "base64url").toString("utf8"),
+      );
       if (payload.role !== "anon") return null;
       headers["Authorization"] = `Bearer ${key}`;
     } else if (!key.startsWith("sb_publishable_")) return null;

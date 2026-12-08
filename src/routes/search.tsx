@@ -13,7 +13,10 @@ export const Route = createFileRoute("/search")({
     meta: [
       { name: "robots", content: "noindex,follow" },
       { title: "Search — The Founder" },
-      { name: "description", content: "Search stories, journeys, ideas, creative work and lessons on The Founder." },
+      {
+        name: "description",
+        content: "Search stories, journeys, ideas, creative work and lessons on The Founder.",
+      },
       { property: "og:title", content: "Search — The Founder" },
       { property: "og:description", content: "Find the writing you're looking for." },
     ],
@@ -30,19 +33,29 @@ function SearchPage() {
   }, [term]);
   const [category, setCategory] = useState<CategorySlug | "all">("all");
 
-  const { data, isFetching, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery<PostSummary[], Error, InfiniteData<PostSummary[], number>, readonly ["search", string, CategorySlug | "all"], number>({
-    queryKey: ["search", debounced, category],
-    initialPageParam: 0,
-    getNextPageParam: (last, pages) => last.length === 30 ? pages.length * 30 : undefined,
-    queryFn: ({ pageParam }) =>
-      fetchPosts({
-        limit: 30, offset: pageParam,
-        search: debounced,
-        ...(category === "all" ? {} : { category }),
-      }),
-  });
+  const { data, isFetching, isError, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useInfiniteQuery<
+      PostSummary[],
+      Error,
+      InfiniteData<PostSummary[], number>,
+      readonly ["search", string, CategorySlug | "all"],
+      number
+    >({
+      queryKey: ["search", debounced, category],
+      initialPageParam: 0,
+      getNextPageParam: (last, pages) => (last.length === 30 ? pages.length * 30 : undefined),
+      queryFn: ({ pageParam }) =>
+        fetchPosts({
+          limit: 30,
+          offset: pageParam,
+          search: debounced,
+          ...(category === "all" ? {} : { category }),
+        }),
+    });
 
-  const posts = Array.from(new Map((data?.pages.flat() ?? []).map(post => [post.id, post])).values());
+  const posts = Array.from(
+    new Map((data?.pages.flat() ?? []).map((post) => [post.id, post])).values(),
+  );
 
   return (
     <SiteLayout>
@@ -90,7 +103,9 @@ function SearchPage() {
         {(isFetching && !data) || term !== debounced ? (
           <p className="py-12 text-sm text-inksoft">Searching…</p>
         ) : isError ? (
-          <p role="alert" className="py-12 text-sm text-inksoft">Search could not load. Please retry.</p>
+          <p role="alert" className="py-12 text-sm text-inksoft">
+            Search could not load. Please retry.
+          </p>
         ) : posts.length === 0 ? (
           <p className="py-12 text-sm text-inksoft">No posts matched that search.</p>
         ) : (
@@ -100,7 +115,18 @@ function SearchPage() {
             ))}
           </div>
         )}
-        {hasNextPage && <div className="mt-8 text-center"><button type="button" disabled={isFetchingNextPage} onClick={() => void fetchNextPage()} className="rounded-full border border-line px-6 py-3 text-sm disabled:opacity-50">{isFetchingNextPage ? "Loading…" : "Load more"}</button></div>}
+        {hasNextPage && (
+          <div className="mt-8 text-center">
+            <button
+              type="button"
+              disabled={isFetchingNextPage}
+              onClick={() => void fetchNextPage()}
+              className="rounded-full border border-line px-6 py-3 text-sm disabled:opacity-50"
+            >
+              {isFetchingNextPage ? "Loading…" : "Load more"}
+            </button>
+          </div>
+        )}
       </Container>
     </SiteLayout>
   );

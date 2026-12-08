@@ -57,13 +57,35 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
   const storageKey = user ? draftKey(user.id, existing?.id) : null;
   useEffect(() => {
     if (!storageKey) return;
-    try { const raw = sessionStorage.getItem(storageKey); if (raw) { const parsed = draftSchema.safeParse(JSON.parse(raw)); if (parsed.success) setRecovery(parsed.data); } } catch { /* local storage unavailable */ }
+    try {
+      const raw = sessionStorage.getItem(storageKey);
+      if (raw) {
+        const parsed = draftSchema.safeParse(JSON.parse(raw));
+        if (parsed.success) setRecovery(parsed.data);
+      }
+    } catch {
+      /* local storage unavailable */
+    }
   }, [storageKey]);
   useEffect(() => {
     if (!storageKey || !dirty || recovery) return;
-    try { sessionStorage.setItem(storageKey, JSON.stringify(draft)); } catch { /* local storage unavailable */ }
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(draft));
+    } catch {
+      /* local storage unavailable */
+    }
   }, [storageKey, dirty, recovery, draft]);
-  const clearRecovery = () => { if (storageKey) { try { sessionStorage.removeItem(storageKey); } catch { /* local storage unavailable */ } } setRecovery(null); setDirty(false); };
+  const clearRecovery = () => {
+    if (storageKey) {
+      try {
+        sessionStorage.removeItem(storageKey);
+      } catch {
+        /* local storage unavailable */
+      }
+    }
+    setRecovery(null);
+    setDirty(false);
+  };
 
   const [uploading, setUploading] = useState(false);
   const [editorUploading, setEditorUploading] = useState(false);
@@ -120,7 +142,10 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
       return;
     }
 
-    const validation = validateDraft(draft, status === "published" && !(selectedImage && draft.category === "creativity"));
+    const validation = validateDraft(
+      draft,
+      status === "published" && !(selectedImage && draft.category === "creativity"),
+    );
     if (validation) {
       toast.error(validation);
       return;
@@ -161,7 +186,12 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
       };
 
       if (existing) {
-        const { error } = await supabase.from("posts").update(payload).eq("id", existing.id).select("id").single();
+        const { error } = await supabase
+          .from("posts")
+          .update(payload)
+          .eq("id", existing.id)
+          .select("id")
+          .single();
 
         if (error) throw error;
         clearRecovery();
@@ -203,7 +233,7 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
 
       void queryClient.invalidateQueries();
       if (existing) void queryClient.invalidateQueries({ queryKey: ["post", existing.slug] });
-      setDraft(current => ({ ...current, coverImage }));
+      setDraft((current) => ({ ...current, coverImage }));
       setSelectedImage(null);
       setPreviewUrl(null);
     } catch (error) {
@@ -263,7 +293,14 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
           </h1>
 
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={savingDisabled} onClick={() => setPreview(v => !v)} className="rounded-full border border-line px-5 py-2.5 text-sm">{preview ? "Return to editor" : "Preview"}</button>
+            <button
+              type="button"
+              disabled={savingDisabled}
+              onClick={() => setPreview((v) => !v)}
+              className="rounded-full border border-line px-5 py-2.5 text-sm"
+            >
+              {preview ? "Return to editor" : "Preview"}
+            </button>
             <button
               type="button"
               disabled={savingDisabled}
@@ -290,140 +327,190 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
           </div>
         </div>
 
-        {recovery && <div className="mt-5 rounded-xl border border-line p-4 text-sm">Unsaved writing found in this tab.<div className="mt-3 flex gap-3"><button type="button" className="underline-link" onClick={() => { setDraft(recovery); setRecovery(null); setDirty(true); setEditorVersion(v => v + 1); }}>Restore draft</button><button type="button" className="underline-link" onClick={clearRecovery}>Discard backup</button></div></div>}
-        {dirty && !recovery && <p className="mt-3 text-xs text-inksoft">Local draft recovery is limited to this tab; selected files are not backed up.</p>}
+        {recovery && (
+          <div className="mt-5 rounded-xl border border-line p-4 text-sm">
+            Unsaved writing found in this tab.
+            <div className="mt-3 flex gap-3">
+              <button
+                type="button"
+                className="underline-link"
+                onClick={() => {
+                  setDraft(recovery);
+                  setRecovery(null);
+                  setDirty(true);
+                  setEditorVersion((v) => v + 1);
+                }}
+              >
+                Restore draft
+              </button>
+              <button type="button" className="underline-link" onClick={clearRecovery}>
+                Discard backup
+              </button>
+            </div>
+          </div>
+        )}
+        {dirty && !recovery && (
+          <p className="mt-3 text-xs text-inksoft">
+            Local draft recovery is limited to this tab; selected files are not backed up.
+          </p>
+        )}
         <fieldset disabled={savingDisabled} className={preview ? "hidden" : ""}>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2">
-          <label className="block sm:col-span-2">
-            <span className={labelClass}>Title</span>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2">
+            <label className="block sm:col-span-2">
+              <span className={labelClass}>Title</span>
 
-            <input
-              value={draft.title}
-              onChange={(e) => set("title", e.target.value)}
-              className={field}
-            />
-          </label>
-
-          <label className="block sm:col-span-2">
-            <span className={labelClass}>Subtitle</span>
-
-            <input
-              value={draft.subtitle}
-              onChange={(e) => set("subtitle", e.target.value)}
-              className={field}
-            />
-          </label>
-
-          <label className="block">
-            <span className={labelClass}>Category</span>
-
-            <select
-              value={draft.category}
-              onChange={(e) => set("category", e.target.value as CategorySlug)}
-              className={field}
-            >
-              {CATEGORIES.map((category) => (
-                <option key={category.slug} value={category.slug}>
-                  {category.label}
-                </option>
-              ))}
-            </select>
-            <span className="mt-2 block text-xs text-inksoft">Suggested topics: {CATEGORY_BY_SLUG[draft.category].topics.join(" · ")}</span>
-          </label>
-
-          <label className="block">
-            <span className={labelClass}>Tags (comma separated)</span>
-
-            <input
-              value={draft.tags}
-              onChange={(e) => set("tags", e.target.value)}
-              className={field}
-            />
-          </label>
-
-          {/* COVER IMAGE UPLOAD */}
-          <div className="block">
-            <label htmlFor="cover-image-upload" className={labelClass}>
-              Cover image from gallery
+              <input
+                value={draft.title}
+                onChange={(e) => set("title", e.target.value)}
+                className={field}
+              />
             </label>
 
-            <input
-              id="cover-image-upload"
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              disabled={savingDisabled}
-              onChange={(e) => chooseImage(e.target.files?.[0])}
-              className={field}
-            />
+            <label className="block sm:col-span-2">
+              <span className={labelClass}>Subtitle</span>
 
-            <p className="mt-2 text-xs text-inksoft">
-              Choose an image up to 5 MB. The original is kept.
-            </p>
+              <input
+                value={draft.subtitle}
+                onChange={(e) => set("subtitle", e.target.value)}
+                className={field}
+              />
+            </label>
 
-            {(previewUrl || draft.coverImage) && (
-              <div className="mt-4">
-                <p className="mb-2 text-xs text-inksoft">Image preview</p>
+            <label className="block">
+              <span className={labelClass}>Category</span>
 
-                <img
-                  src={previewUrl || draft.coverImage}
-                  alt="Selected blog cover"
-                  className="h-48 w-full rounded-xl border border-line object-cover"
-                />
-              </div>
-            )}
+              <select
+                value={draft.category}
+                onChange={(e) => set("category", e.target.value as CategorySlug)}
+                className={field}
+              >
+                {CATEGORIES.map((category) => (
+                  <option key={category.slug} value={category.slug}>
+                    {category.label}
+                  </option>
+                ))}
+              </select>
+              <span className="mt-2 block text-xs text-inksoft">
+                Suggested topics: {CATEGORY_BY_SLUG[draft.category].topics.join(" · ")}
+              </span>
+            </label>
 
-            {uploading && <p className="mt-2 text-sm text-inksoft">Uploading cover image…</p>}
+            <label className="block">
+              <span className={labelClass}>Tags (comma separated)</span>
+
+              <input
+                value={draft.tags}
+                onChange={(e) => set("tags", e.target.value)}
+                className={field}
+              />
+            </label>
+
+            {/* COVER IMAGE UPLOAD */}
+            <div className="block">
+              <label htmlFor="cover-image-upload" className={labelClass}>
+                Cover image from gallery
+              </label>
+
+              <input
+                id="cover-image-upload"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                disabled={savingDisabled}
+                onChange={(e) => chooseImage(e.target.files?.[0])}
+                className={field}
+              />
+
+              <p className="mt-2 text-xs text-inksoft">
+                Choose an image up to 5 MB. The original is kept.
+              </p>
+
+              {(previewUrl || draft.coverImage) && (
+                <div className="mt-4">
+                  <p className="mb-2 text-xs text-inksoft">Image preview</p>
+
+                  <img
+                    src={previewUrl || draft.coverImage}
+                    alt="Selected blog cover"
+                    className="h-48 w-full rounded-xl border border-line object-cover"
+                  />
+                </div>
+              )}
+
+              {uploading && <p className="mt-2 text-sm text-inksoft">Uploading cover image…</p>}
+            </div>
+
+            <label className="block">
+              <span className={labelClass}>Day number (journeys)</span>
+
+              <input
+                type="number"
+                value={draft.dayNumber}
+                onChange={(e) => set("dayNumber", e.target.value)}
+                className={field}
+              />
+            </label>
+
+            <label className="block sm:col-span-2">
+              <span className={labelClass}>Reflection prompt</span>
+
+              <input
+                value={draft.reflectionPrompt}
+                onChange={(e) => set("reflectionPrompt", e.target.value)}
+                className={field}
+              />
+            </label>
           </div>
 
-          <label className="block">
-            <span className={labelClass}>Day number (journeys)</span>
+          <details className="mt-6 rounded-xl border border-line p-4 text-sm">
+            <summary>Optional writing guide</summary>
+            <ol className="mt-3 list-decimal pl-5">
+              {writingPrompts[draft.category].map((prompt) => (
+                <li key={prompt}>{prompt}</li>
+              ))}
+            </ol>
+          </details>
+          {/* BLOG CONTENT EDITOR WITH GALLERY UPLOAD */}
+          <div className="mt-8">
+            <Suspense
+              fallback={
+                <p role="status" className="min-h-48 text-sm text-inksoft">
+                  Loading editor…
+                </p>
+              }
+            >
+              <Editor
+                key={editorVersion}
+                disabled={savingDisabled}
+                value={draft.content}
+                onChange={(html) => set("content", html)}
+                onUploadingChange={handleEditorUploading}
+              />
+            </Suspense>
 
-            <input
-              type="number"
-              value={draft.dayNumber}
-              onChange={(e) => set("dayNumber", e.target.value)}
-              className={field}
-            />
-          </label>
-
-          <label className="block sm:col-span-2">
-            <span className={labelClass}>Reflection prompt</span>
-
-            <input
-              value={draft.reflectionPrompt}
-              onChange={(e) => set("reflectionPrompt", e.target.value)}
-              className={field}
-            />
-          </label>
-        </div>
-
-        <details className="mt-6 rounded-xl border border-line p-4 text-sm"><summary>Optional writing guide</summary><ol className="mt-3 list-decimal pl-5">{writingPrompts[draft.category].map(prompt => <li key={prompt}>{prompt}</li>)}</ol></details>
-        {/* BLOG CONTENT EDITOR WITH GALLERY UPLOAD */}
-        <div className="mt-8">
-          <Suspense
-            fallback={
-              <p role="status" className="min-h-48 text-sm text-inksoft">
-                Loading editor…
+            {editorUploading && (
+              <p className="mt-3 text-sm text-inksoft">
+                Uploading image inside your blog. Publishing is temporarily disabled.
               </p>
-            }
-          >
-            <Editor
-              key={editorVersion}
-              disabled={savingDisabled}
-              value={draft.content}
-              onChange={(html) => set("content", html)}
-              onUploadingChange={handleEditorUploading}
-            />
-          </Suspense>
-
-          {editorUploading && (
-            <p className="mt-3 text-sm text-inksoft">
-              Uploading image inside your blog. Publishing is temporarily disabled.
-            </p>
-          )}
-        </div>
+            )}
+          </div>
         </fieldset>
-        {preview && <article className="mt-8 rounded-xl border border-line p-6"><p className="text-xs uppercase text-ember">{CATEGORY_BY_SLUG[draft.category].label} · Preview</p><h1 className="mt-3 font-display text-4xl">{draft.title || "Untitled"}</h1><p className="mt-4 text-inksoft">{draft.subtitle}</p>{(previewUrl || safeWebUrl(draft.coverImage)) && <img src={previewUrl || safeWebUrl(draft.coverImage)} alt={draft.title} className="mt-6 w-full rounded-xl" />}<SafeArticle html={draft.content} /></article>}
+        {preview && (
+          <article className="mt-8 rounded-xl border border-line p-6">
+            <p className="text-xs uppercase text-ember">
+              {CATEGORY_BY_SLUG[draft.category].label} · Preview
+            </p>
+            <h1 className="mt-3 font-display text-4xl">{draft.title || "Untitled"}</h1>
+            <p className="mt-4 text-inksoft">{draft.subtitle}</p>
+            {(previewUrl || safeWebUrl(draft.coverImage)) && (
+              <img
+                src={previewUrl || safeWebUrl(draft.coverImage)}
+                alt={draft.title}
+                className="mt-6 w-full rounded-xl"
+              />
+            )}
+            <SafeArticle html={draft.content} />
+          </article>
+        )}
       </Container>
     </SiteLayout>
   );

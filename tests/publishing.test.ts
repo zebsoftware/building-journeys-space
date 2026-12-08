@@ -1,6 +1,15 @@
 import { expect, test } from "bun:test";
 import { draftKey, validateDraft, writingPrompts, type PostDraft } from "../src/lib/publishing";
-const draft: PostDraft = { title: "A real story", subtitle: "", category: "stories", tags: "", coverImage: "", reflectionPrompt: "", dayNumber: "", content: "<p>Hello</p>" };
+const draft: PostDraft = {
+  title: "A real story",
+  subtitle: "",
+  category: "stories",
+  tags: "",
+  coverImage: "",
+  reflectionPrompt: "",
+  dayNumber: "",
+  content: "<p>Hello</p>",
+};
 test("valid post and empty draft behavior", () => {
   expect(validateDraft(draft, true)).toBeNull();
   expect(validateDraft({ ...draft, content: "" }, false)).toBeNull();

@@ -242,11 +242,37 @@ function HomeFeed({ posts }: { posts: Awaited<ReturnType<typeof loadPublicHome>>
         </section>
       ) : null}
 
-      {([{ path: "/learning", title: "Learning & Growth", entries: learning }, { path: "/business", title: "Business & Startups", entries: business }, { path: "/people", title: "People & Legacies", entries: people }] as const).map(({ path, title, entries }) => (
+      {(
+        [
+          { path: "/learning", title: "Learning & Growth", entries: learning },
+          { path: "/business", title: "Business & Startups", entries: business },
+          { path: "/people", title: "People & Legacies", entries: people },
+        ] as const
+      ).map(({ path, title, entries }) => (
         <section key={path} className="border-b border-line">
           <Container className="py-16">
-            <SectionHeading eyebrow="Discover" title={title} action={<Link to={path} className="underline-link text-sm text-inksoft">Browse all</Link>} />
-            {entries?.length ? <div className="grid gap-x-10 md:grid-cols-2">{entries.map(post => <PostRowItem key={post.id} post={post} />)}</div> : <p className="text-sm text-inksoft">{entries === null ? "Posts are temporarily unavailable." : "No posts here yet. Share your perspective."}</p>}
+            <SectionHeading
+              eyebrow="Discover"
+              title={title}
+              action={
+                <Link to={path} className="underline-link text-sm text-inksoft">
+                  Browse all
+                </Link>
+              }
+            />
+            {entries?.length ? (
+              <div className="grid gap-x-10 md:grid-cols-2">
+                {entries.map((post) => (
+                  <PostRowItem key={post.id} post={post} />
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-inksoft">
+                {entries === null
+                  ? "Posts are temporarily unavailable."
+                  : "No posts here yet. Share your perspective."}
+              </p>
+            )}
           </Container>
         </section>
       ))}
