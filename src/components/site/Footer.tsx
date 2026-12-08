@@ -15,6 +15,13 @@ const QUICK_LINKS = [
   { label: "Journeys", to: "/journeys" },
 ] as const;
 
+const INFORMATION_LINKS = [
+  { label: "About", to: "/about" },
+  { label: "Contact", to: "/contact" },
+  { label: "Privacy", to: "/privacy" },
+  { label: "Terms", to: "/terms" },
+] as const;
+
 // Add your real social profile URLs here later.
 const SOCIALS = [
   { label: "X", href: "", Icon: Twitter },
@@ -27,17 +34,23 @@ export function Footer() {
   return (
     <footer className="border-t border-line bg-background">
       <div className="mx-auto max-w-[1200px] px-6">
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5 py-7">
+        <div className="grid grid-cols-2 gap-8 py-10 sm:grid-cols-[1.5fr_1fr_1fr]">
           {/* Brand */}
-          <Link to="/" className="font-display text-2xl font-medium tracking-tight text-foreground">
-            The Founder
-          </Link>
+          <div className="col-span-2 sm:col-span-1">
+            <Link
+              to="/"
+              className="font-display text-2xl font-medium tracking-tight text-foreground"
+            >
+              The Founder
+            </Link>
+            <p className="mt-3 max-w-[30ch] text-sm leading-relaxed text-inksoft">
+              Everyone is creating something.
+            </p>
+          </div>
 
           {/* Quick links - single row */}
-          <nav
-            aria-label="Footer navigation"
-            className="flex flex-wrap items-center gap-x-5 gap-y-2"
-          >
+          <nav aria-label="Footer navigation" className="flex flex-col items-start gap-3">
+            <p className="text-xs uppercase tracking-[0.15em] text-inksoft">Explore</p>
             {QUICK_LINKS.map(({ label, to }) => (
               <Link
                 key={label}
@@ -49,8 +62,21 @@ export function Footer() {
             ))}
           </nav>
 
+          <nav aria-label="About and policies" className="flex flex-col items-start gap-3">
+            <p className="text-xs uppercase tracking-[0.15em] text-inksoft">Information</p>
+            {INFORMATION_LINKS.map(({ label, to }) => (
+              <Link
+                key={label}
+                to={to}
+                className="text-[13px] text-inksoft transition-colors hover:text-foreground"
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+
           {/* Small social icons */}
-          <div className="flex items-center gap-3">
+          <div className="col-span-2 flex items-center gap-3 empty:hidden sm:col-span-3">
             {SOCIALS.filter(({ href }) => Boolean(href)).map(({ label, href, Icon }) => (
               <a
                 key={label}

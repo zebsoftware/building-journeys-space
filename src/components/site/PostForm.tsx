@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { PolicyLinks } from "@/components/site/InformationPage";
 import { Container, SiteLayout } from "@/components/site/SiteLayout";
 import { CATEGORIES, CATEGORY_BY_SLUG, type CategorySlug } from "@/lib/categories";
 import { SafeArticle } from "@/components/site/SafeArticle";
@@ -277,6 +278,7 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
           >
             Sign in
           </button>
+          <PolicyLinks writing />
         </Container>
       </SiteLayout>
     );
@@ -326,6 +328,8 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
             </button>
           </div>
         </div>
+
+        <PolicyLinks writing />
 
         {recovery && (
           <div className="mt-5 rounded-xl border border-line p-4 text-sm">
