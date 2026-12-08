@@ -141,6 +141,14 @@ function AuthPage() {
             </div>
           ) : null}
 
+          {mode === "signup" && (
+            <p className="text-xs leading-relaxed text-inksoft">
+              By creating an account, you agree to our{" "}
+              <Link to="/terms" className="underline-link">Terms of Service</Link> and acknowledge
+              our <Link to="/privacy" className="underline-link">Privacy Policy</Link>.
+            </p>
+          )}
+
           <button
             type="button"
             disabled={busy || (mode === "signup" && !isStrongPassword(password))}

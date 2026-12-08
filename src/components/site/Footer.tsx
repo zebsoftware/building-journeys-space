@@ -13,6 +13,9 @@ const QUICK_LINKS = [
   { label: "Home", to: "/" },
   { label: "Stories", to: "/stories" },
   { label: "Journeys", to: "/journeys" },
+  { label: "About", to: "/about" },
+  { label: "Privacy Policy", to: "/privacy" },
+  { label: "Terms of Service", to: "/terms" },
 ] as const;
 
 // Add your real social profile URLs here later.
