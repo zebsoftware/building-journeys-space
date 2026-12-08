@@ -37,7 +37,10 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-8 py-10 sm:grid-cols-[1.5fr_1fr_1fr]">
           {/* Brand */}
           <div className="col-span-2 sm:col-span-1">
-            <Link to="/" className="font-display text-2xl font-medium tracking-tight text-foreground">
+            <Link
+              to="/"
+              className="font-display text-2xl font-medium tracking-tight text-foreground"
+            >
               The Founder
             </Link>
             <p className="mt-3 max-w-[30ch] text-sm leading-relaxed text-inksoft">
@@ -46,10 +49,7 @@ export function Footer() {
           </div>
 
           {/* Quick links - single row */}
-          <nav
-            aria-label="Footer navigation"
-            className="flex flex-col items-start gap-3"
-          >
+          <nav aria-label="Footer navigation" className="flex flex-col items-start gap-3">
             <p className="text-xs uppercase tracking-[0.15em] text-inksoft">Explore</p>
             {QUICK_LINKS.map(({ label, to }) => (
               <Link

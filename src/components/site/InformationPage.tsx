@@ -57,7 +57,9 @@ export function PolicySection({ title, children }: { title: string; children: Re
 export function PolicyLinks({ writing = false }: { writing?: boolean }) {
   return (
     <p className="mt-4 text-xs leading-relaxed text-inksoft">
-      {writing ? "Share only content you have permission to publish. Read our " : "By continuing, you agree to our "}
+      {writing
+        ? "Share only content you have permission to publish. Read our "
+        : "By continuing, you agree to our "}
       <Link to="/terms" className="underline-link text-foreground">
         Terms
       </Link>
@@ -65,8 +67,7 @@ export function PolicyLinks({ writing = false }: { writing?: boolean }) {
       <Link to="/privacy" className="underline-link text-foreground">
         Privacy Policy
       </Link>
-      .
-      {writing ? " Published posts and uploaded images may be publicly accessible." : ""}
+      .{writing ? " Published posts and uploaded images may be publicly accessible." : ""}
     </p>
   );
 }
