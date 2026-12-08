@@ -1,6 +1,7 @@
 import { Await, createFileRoute, Link } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { ArrowRight } from "lucide-react";
+import { AboutSection } from "@/components/site/AboutSection";
 
 import heroRoadSmall from "@/assets/hero-road-480.webp";
 import heroRoadMedium from "@/assets/hero-road-720.webp";
@@ -115,35 +116,7 @@ function Index() {
         <Await promise={feed}>{(posts) => <HomeFeed posts={posts} />}</Await>
       </Suspense>
 
-      {/* About The Founder */}
-      <section id="about" className="border-b border-line bg-card">
-        <Container className="grid gap-10 py-20 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20">
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.22em] text-ember">Our purpose</p>
-            <h2 className="mt-4 font-display text-4xl leading-tight tracking-tight sm:text-5xl">
-              Not just for founders. For everyone becoming.
-            </h2>
-          </div>
-          <div className="max-w-[58ch] space-y-5 text-base leading-relaxed text-inksoft">
-            <p>
-              Every meaningful thing begins somewhere: a first sentence, an unfinished idea, a
-              lesson learned the difficult way. The Founder is a home for everything between
-              starting and figuring it out.
-            </p>
-            <p>
-              You don't need a company, a following, or a perfect success story to belong. If you're
-              writing, learning, making, trying again, or finding your way, your story deserves room
-              to grow.
-            </p>
-            <Link
-              to="/write"
-              className="inline-flex items-center gap-2 pt-2 text-sm font-medium text-foreground underline-link"
-            >
-              Share your story <ArrowRight className="size-4" />
-            </Link>
-          </div>
-        </Container>
-      </section>
+      <AboutSection />
 
       {/* Reflect */}
       <section>
