@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bookmark, Heart, Link2, MessageCircle, Trash2 } from "lucide-react";
+import { Bookmark, Link2, MessageCircle, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -10,6 +10,7 @@ import { SafeArticle } from "@/components/site/SafeArticle";
 import { PostImage } from "@/components/site/PostImage";
 import { PostRowItem } from "@/components/site/PostCard";
 import { useAuth } from "@/hooks/useAuth";
+import { REACTIONS, nextReaction, type Reaction } from "@/lib/reactions";
 import { categoryLabel } from "@/lib/categories";
 import { compactNumber, excerptFrom, formatDate, timeAgo } from "@/lib/format";
 import { coverFor } from "@/lib/post-images";
@@ -22,7 +23,7 @@ import {
   fetchEngagement,
   incrementViews,
   toggleBookmark,
-  toggleLike,
+  setReaction,
 } from "@/lib/engagement";
 
 function socialImageUrl(cover: string | null, canonical: string): string | null {
@@ -122,7 +123,7 @@ function PostPage() {
     enabled: !loading && Boolean(post?.id) && published,
   });
 
-  const { data: engagement } = useQuery({
+  const { data: engagement, isPending: engagementPending, isError: engagementError } = useQuery({
     queryKey: ["engagement", post?.id, user?.id ?? null],
     queryFn: () => fetchEngagement(post!.id, user?.id ?? null),
     enabled: !loading && Boolean(post?.id) && published,
@@ -134,13 +135,12 @@ function PostPage() {
     enabled: Boolean(post?.category),
   });
 
-  const likeMutation = useMutation({
-    mutationFn: () => toggleLike(post!.id, user!.id, Boolean(engagement?.liked)),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["engagement", post?.id] });
-      void qc.invalidateQueries({ queryKey: ["post", slug] });
+  const reactionMutation = useMutation({
+    mutationFn: (selected: Reaction) => setReaction(post!.id, user!.id, nextReaction(engagement?.reaction ?? null, selected), engagement?.reaction ?? null),
+    onSuccess: async () => {
+      await Promise.all([qc.invalidateQueries({ queryKey: ["engagement", post?.id] }), qc.invalidateQueries({ queryKey: ["post", slug] }), qc.invalidateQueries({ queryKey: ["author-stats"] }), qc.invalidateQueries({ queryKey: ["following-feed"] })]);
     },
-    onError: () => toast.error("Couldn't update your like."),
+    onError: () => toast.error("Couldn't update your reaction."),
   });
 
   const bookmarkMutation = useMutation({
@@ -216,23 +216,9 @@ function PostPage() {
                   Edit
                 </Link>
               ) : null}
-              <button
-                type="button"
-                onClick={() => {
-                  if (!published) return;
-                  if (!user) {
-                    toast.error("Sign in to like posts.");
-                    return;
-                  }
-                  likeMutation.mutate();
-                }}
-                className={`flex items-center gap-2 rounded-full border border-line px-4 py-2 text-xs transition-colors hover:bg-muted ${
-                  engagement?.liked ? "bg-ember/10 text-emberdeep" : ""
-                }`}
-              >
-                <Heart className={`size-3.5 ${engagement?.liked ? "fill-current" : ""}`} />
-                {compactNumber(post.like_count)}
-              </button>
+              {published && (
+                <span className="mr-auto text-xs text-inksoft">{compactNumber(post.like_count)} reactions</span>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -299,6 +285,30 @@ function PostPage() {
               <p className="mt-4 font-display text-2xl leading-snug">{post.reflection_prompt}</p>
             </div>
           ) : null}
+          {published && (
+            <section aria-label="React to this article" className="mt-12 rounded-2xl border border-line bg-card p-5 sm:p-7">
+              <h2 className="font-display text-xl">How did this make you feel?</h2>
+              <p className="mt-2 text-xs text-inksoft">Choose one reaction. Select it again to remove it.</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {REACTIONS.map((reaction) => (
+                  <button
+                    key={reaction.id}
+                    type="button"
+                    aria-pressed={engagement?.reaction === reaction.id}
+                    disabled={Boolean(user) && (engagementPending || engagementError || reactionMutation.isPending)}
+                    onClick={() => {
+                      if (!user) { toast.error("Sign in to react."); return; }
+                      reactionMutation.mutate(reaction.id);
+                    }}
+                    className={`rounded-full border border-line px-3 py-2 text-xs transition-colors hover:bg-muted disabled:opacity-50 ${engagement?.reaction === reaction.id ? "bg-ember/10 text-emberdeep" : ""}`}
+                  >
+                    <span aria-hidden="true">{reaction.emoji}</span>{" "}{reaction.label}
+                  </button>
+                ))}
+              </div>
+              {engagementError && <p role="alert" className="mt-3 text-xs text-inksoft">Reactions could not load. Please refresh.</p>}
+            </section>
+          )}
           <section aria-label="About the author" className="mt-12 border-t border-line pt-8">
             <p className="mb-4 text-xs uppercase tracking-[0.18em] text-ember">Written by</p>
             <div className="flex flex-wrap items-center justify-between gap-4">
