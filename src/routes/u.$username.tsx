@@ -29,6 +29,11 @@ const inputClass =
 
 function ProfilePage() {
   const { username } = useParams({ from: "/u/$username" });
+  const { user } = useAuth();
+  return <ProfileContent key={`${username}:${user?.id ?? "guest"}`} username={username} />;
+}
+
+function ProfileContent({ username }: { username: string }) {
   const { user, refreshProfile } = useAuth();
   const queryClient = useQueryClient();
   const { data: profile, isLoading } = useQuery({
@@ -36,12 +41,13 @@ function ProfilePage() {
     queryFn: () => fetchProfileByUsername(username),
   });
   const isOwner = Boolean(user && profile && user.id === profile.id);
-  const { data: posts = [] } = useQuery({
-    queryKey: ["author-posts", profile?.id, isOwner],
+  const { data: posts = [], isError: postsError, isLoading: postsLoading } = useQuery({
+    queryKey: ["author-posts", profile?.id, user?.id ?? null, isOwner],
     queryFn: () => (profile ? fetchAuthorPosts(profile.id, isOwner) : Promise.resolve([])),
     enabled: Boolean(profile?.id),
   });
 
+  const [tab, setTab] = useState<"published" | "drafts">("published");
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [name, setName] = useState("");
@@ -135,11 +141,19 @@ function ProfilePage() {
       </SiteLayout>
     );
 
-  const totalLikes = posts.reduce((sum, post) => sum + (post.like_count ?? 0), 0);
+  const published = posts.filter((post) => post.status === "published");
+  const visiblePosts = isOwner && tab === "drafts" ? posts.filter((post) => post.status === "draft") : published;
+  const totalLikes = published.reduce((sum, post) => sum + (post.like_count ?? 0), 0);
 
   return (
     <SiteLayout>
       <section className="border-b border-line bg-card">
+        <Container className="pt-8">
+          <div className="rounded-2xl border border-line bg-muted px-8 py-10 sm:py-14">
+            <p className="text-xs uppercase tracking-[0.2em] text-ember">The Founder · Writer profile</p>
+            <p className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">A story in progress.</p>
+          </div>
+        </Container>
         <Container className="py-12">
           <div className="flex flex-wrap items-center gap-6">
             <InitialAvatar name={profile.display_name} url={profile.avatar_url} size={84} />
@@ -154,8 +168,8 @@ function ProfilePage() {
             </div>
             <div className="flex gap-8 text-sm">
               <div>
-                <p className="font-display text-2xl">{posts.length}</p>
-                <p className="text-xs uppercase tracking-[0.15em] text-inksoft">Posts</p>
+                <p className="font-display text-2xl">{published.length}</p>
+                <p className="text-xs uppercase tracking-[0.15em] text-inksoft">Published</p>
               </div>
               <div>
                 <p className="font-display text-2xl">{compactNumber(totalLikes)}</p>
@@ -232,11 +246,25 @@ function ProfilePage() {
         </Container>
       </section>
       <Container className="py-12">
-        {posts.length === 0 ? (
-          <p className="py-12 text-sm text-inksoft">Nothing published yet.</p>
+        <div className="mb-8 flex flex-wrap gap-3 border-b border-line pb-4">
+          <button type="button" aria-pressed={tab === "published"} onClick={() => setTab("published")} className={`rounded-full px-5 py-2 text-sm ${tab === "published" ? "bg-ink text-background" : "text-inksoft hover:bg-muted"}`}>
+            Published
+          </button>
+          {isOwner && (
+            <button type="button" aria-pressed={tab === "drafts"} onClick={() => setTab("drafts")} className={`rounded-full px-5 py-2 text-sm ${tab === "drafts" ? "bg-ink text-background" : "text-inksoft hover:bg-muted"}`}>
+              Private drafts
+            </button>
+          )}
+        </div>
+        {postsLoading ? (
+          <p className="py-12 text-sm text-inksoft">Loading writing…</p>
+        ) : postsError ? (
+          <p role="alert" className="py-12 text-sm text-inksoft">Writing could not load. Please refresh.</p>
+        ) : visiblePosts.length === 0 ? (
+          <p className="py-12 text-sm text-inksoft">{tab === "drafts" && isOwner ? "No saved drafts yet." : "Nothing published yet."}</p>
         ) : (
           <div className="grid gap-x-12 md:grid-cols-2">
-            {posts.map((post) => (
+            {visiblePosts.map((post) => (
               <div key={post.id}>
                 {post.status === "draft" ? (
                   <span className="mt-6 inline-block rounded-full bg-muted px-3 py-1 text-[11px] uppercase tracking-[0.15em] text-inksoft">
