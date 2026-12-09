@@ -299,6 +299,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      following_feed_ids: {
+        Args: { page_offset?: number; page_size?: number };
+        Returns: { post_id: string }[];
+      };
       author_public_stats: {
         Args: { target_id: string };
         Returns: { followers: number; following: number; published: number; likes: number }[];
