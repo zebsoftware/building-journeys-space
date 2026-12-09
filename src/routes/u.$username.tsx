@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, type CategorySlug } from "@/lib/categories";
 import { safeWebUrl } from "@/lib/safe-url";
 import { uploadImage, validateImage } from "@/lib/cover-upload";
+import { fetchAuthorStats, fetchIsFollowing, setFollowing } from "@/lib/follows";
 import { compactNumber } from "@/lib/format";
 import { fetchAuthorPosts, fetchProfileByUsername } from "@/lib/posts";
 
@@ -47,6 +48,28 @@ function ProfileContent({ username }: { username: string }) {
     queryKey: ["author-posts", profile?.id, user?.id ?? null, isOwner],
     queryFn: () => (profile ? fetchAuthorPosts(profile.id, isOwner) : Promise.resolve([])),
     enabled: Boolean(profile?.id),
+  });
+
+  const stats = useQuery({
+    queryKey: ["author-stats", profile?.id],
+    queryFn: () => fetchAuthorStats(profile!.id),
+    enabled: Boolean(profile?.id),
+  });
+  const relationship = useQuery({
+    queryKey: ["author-follow", user?.id, profile?.id],
+    queryFn: () => fetchIsFollowing(user!.id, profile!.id),
+    enabled: Boolean(user && profile && !isOwner),
+  });
+  const followMutation = useMutation({
+    mutationFn: (follow: boolean) => setFollowing(user!.id, profile!.id, follow),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["author-follow", user?.id, profile?.id] }),
+        queryClient.invalidateQueries({ queryKey: ["author-stats"] }),
+        queryClient.invalidateQueries({ queryKey: ["following-feed"] }),
+      ]);
+    },
+    onError: () => toast.error("Could not update follow status. Please try again."),
   });
 
   const [tab, setTab] = useState<"published" | "drafts">("published");
@@ -153,7 +176,7 @@ function ProfileContent({ username }: { username: string }) {
 
   const published = posts.filter((post) => post.status === "published");
   const visiblePosts = isOwner && tab === "drafts" ? posts.filter((post) => post.status === "draft") : published;
-  const totalLikes = published.reduce((sum, post) => sum + (post.like_count ?? 0), 0);
+  const count = (value: number | undefined) => value === undefined ? "—" : compactNumber(value);
 
   return (
     <SiteLayout>
@@ -180,17 +203,43 @@ function ProfileContent({ username }: { username: string }) {
                 </p>
               ) : null}
             </div>
-            <div className="flex gap-8 text-sm">
+            <div className="flex flex-wrap gap-5 text-sm">
               <div>
-                <p className="font-display text-2xl">{published.length}</p>
+                <p className="font-display text-2xl">{count(stats.data?.published)}</p>
                 <p className="text-xs uppercase tracking-[0.15em] text-inksoft">Published</p>
               </div>
               <div>
-                <p className="font-display text-2xl">{compactNumber(totalLikes)}</p>
+                <p className="font-display text-2xl">{count(stats.data?.likes)}</p>
                 <p className="text-xs uppercase tracking-[0.15em] text-inksoft">Likes</p>
+              </div>
+              <div>
+                <p className="font-display text-2xl">{count(stats.data?.followers)}</p>
+                <p className="text-xs uppercase tracking-[0.15em] text-inksoft">Followers</p>
+              </div>
+              <div>
+                <p className="font-display text-2xl">{count(stats.data?.following)}</p>
+                <p className="text-xs uppercase tracking-[0.15em] text-inksoft">Following</p>
               </div>
             </div>
           </div>
+          {stats.isError && <p role="alert" className="mt-3 text-xs text-inksoft">Profile statistics unavailable.</p>}
+          {!isOwner && (
+            <div className="mt-6">
+              {user ? (
+                <button
+                  type="button"
+                  disabled={relationship.isPending || relationship.isError || followMutation.isPending}
+                  aria-pressed={relationship.data === true}
+                  onClick={() => followMutation.mutate(!relationship.data)}
+                  className="rounded-full border border-line bg-ink px-6 py-2.5 text-sm text-background disabled:opacity-50"
+                >
+                  {followMutation.isPending ? "Updating…" : relationship.isError ? "Follow unavailable" : relationship.isPending ? "Loading…" : relationship.data ? "Following · Unfollow" : "Follow writer"}
+                </button>
+              ) : (
+                <Link to="/auth" className="inline-block rounded-full bg-ink px-6 py-2.5 text-sm text-background">Sign in to follow</Link>
+              )}
+            </div>
+          )}
           {!!profile.interests?.length && <div className="mt-5 flex flex-wrap gap-2">{CATEGORIES.filter((category) => profile.interests.includes(category.slug)).map((category) => <Link key={category.slug} to={category.path} className="rounded-full border border-line px-3 py-1 text-xs text-inksoft">{category.shortLabel}</Link>)}</div>}
           {isOwner && (
             <div className="mt-6">
