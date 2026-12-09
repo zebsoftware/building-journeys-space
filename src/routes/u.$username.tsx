@@ -8,7 +8,9 @@ import { InitialAvatar } from "@/components/site/InitialAvatar";
 import { PostRowItem } from "@/components/site/PostCard";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { uploadImage } from "@/lib/cover-upload";
+import { CATEGORIES, type CategorySlug } from "@/lib/categories";
+import { safeWebUrl } from "@/lib/safe-url";
+import { uploadImage, validateImage } from "@/lib/cover-upload";
 import { compactNumber } from "@/lib/format";
 import { fetchAuthorPosts, fetchProfileByUsername } from "@/lib/posts";
 
@@ -52,6 +54,9 @@ function ProfileContent({ username }: { username: string }) {
   const [saving, setSaving] = useState(false);
   const [name, setName] = useState("");
   const [bio, setBio] = useState("");
+  const [interests, setInterests] = useState<CategorySlug[]>([]);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [removeCover, setRemoveCover] = useState(false);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
@@ -59,6 +64,9 @@ function ProfileContent({ username }: { username: string }) {
     if (!editing && profile) {
       setName(profile.display_name ?? "");
       setBio(profile.bio ?? "");
+      setInterests(profile.interests ?? []);
+      setCoverFile(null);
+      setRemoveCover(false);
     }
   }, [profile, editing]);
 
@@ -102,10 +110,12 @@ function ProfileContent({ username }: { username: string }) {
         avatarUrl = await uploadImage(avatarFile, user.id, "avatar");
       }
 
+      let coverUrl = removeCover ? null : profile.cover_url;
+      if (coverFile) coverUrl = await uploadImage(coverFile, user.id, "profile-cover");
       const { error } = await supabase
         .from("profiles")
-        .update({ display_name: displayName, bio: bio.trim() || null, avatar_url: avatarUrl })
-        .eq("id", user.id);
+        .update({ display_name: displayName, bio: bio.trim() || null, avatar_url: avatarUrl, cover_url: coverUrl, interests })
+        .eq("id", user.id).select("id").single();
       if (error) throw error;
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["profile", username] }),
@@ -149,10 +159,14 @@ function ProfileContent({ username }: { username: string }) {
     <SiteLayout>
       <section className="border-b border-line bg-card">
         <Container className="pt-8">
+          {safeWebUrl(profile.cover_url) ? (
+            <img src={safeWebUrl(profile.cover_url)} alt="" className="h-40 w-full rounded-2xl object-cover sm:h-64" />
+          ) : (
           <div className="rounded-2xl border border-line bg-muted px-8 py-10 sm:py-14">
             <p className="text-xs uppercase tracking-[0.2em] text-ember">The Founder · Writer profile</p>
             <p className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">A story in progress.</p>
           </div>
+          )}
         </Container>
         <Container className="py-12">
           <div className="flex flex-wrap items-center gap-6">
@@ -177,6 +191,7 @@ function ProfileContent({ username }: { username: string }) {
               </div>
             </div>
           </div>
+          {!!profile.interests?.length && <div className="mt-5 flex flex-wrap gap-2">{CATEGORIES.filter((category) => profile.interests.includes(category.slug)).map((category) => <Link key={category.slug} to={category.path} className="rounded-full border border-line px-3 py-1 text-xs text-inksoft">{category.shortLabel}</Link>)}</div>}
           {isOwner && (
             <div className="mt-6">
               <button
@@ -230,6 +245,25 @@ function ProfileContent({ username }: { username: string }) {
                 />
                 <span className="mt-1 block text-right text-xs text-inksoft">{bio.length}/300</span>
               </label>
+              <label className="mt-5 block text-sm">
+                Cover image
+                <input type="file" accept="image/jpeg,image/png,image/webp" disabled={saving} className={inputClass} onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (!file) return;
+                  try { validateImage(file, "profile-cover"); setCoverFile(file); setRemoveCover(false); }
+                  catch (error) { toast.error(error instanceof Error ? error.message : "Invalid cover image"); }
+                }} />
+              </label>
+              <p className="mt-2 text-xs text-inksoft">Public image · JPG, PNG or WebP · up to 5 MB</p>
+              {coverFile && <p className="mt-2 text-sm">{coverFile.name}</p>}
+              <button type="button" disabled={saving} onClick={() => { setCoverFile(null); setRemoveCover(true); }} className="mt-2 text-xs underline-link">Remove cover</button>
+              {removeCover && <p className="mt-2 text-xs text-inksoft">Cover will be removed from your profile when saved.</p>}
+              <fieldset disabled={saving} className="mt-6">
+                <legend className="text-sm">Public interests</legend>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {CATEGORIES.map((category) => <button key={category.slug} type="button" aria-pressed={interests.includes(category.slug)} onClick={() => setInterests((current) => current.includes(category.slug) ? current.filter((item) => item !== category.slug) : [...current, category.slug])} className={`rounded-full border border-line px-3 py-2 text-xs ${interests.includes(category.slug) ? "bg-ink text-background" : "text-inksoft"}`}>{category.shortLabel}</button>)}
+                </div>
+              </fieldset>
               <p className="mt-3 text-xs text-inksoft">
                 Your username and profile URL stay the same.
               </p>

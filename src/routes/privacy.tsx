@@ -21,7 +21,7 @@ function PrivacyPage() {
       <PolicySection title="1. Information you provide">
         <p>
           When you register, we process your email address, password through our authentication
-          provider, and display name. Your profile may include a username, biography and avatar. We
+          provider, and display name. Your profile may include a username, biography, avatar, cover image and selected interests. We
           also store posts, drafts, uploaded images, comments, likes, bookmarks and reports
           associated with your account.
         </p>
