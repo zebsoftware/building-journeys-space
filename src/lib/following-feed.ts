@@ -17,7 +17,9 @@ export async function fetchFollowingPage(offset: number) {
     .eq("status", "published")
     .in("id", ids);
   if (postsError) throw postsError;
-  const indexed = new Map(((data ?? []) as unknown as PostSummary[]).map((post) => [post.id, post]));
+  const indexed = new Map(
+    ((data ?? []) as unknown as PostSummary[]).map((post) => [post.id, post]),
+  );
   return {
     posts: ids.flatMap((id) => {
       const post = indexed.get(id);

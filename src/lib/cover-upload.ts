@@ -7,7 +7,9 @@ export function validateImage(file: File, profile: ImageProfile) {
   if (!avatar && profile !== "profile-cover") allowed.push("image/gif");
   const limit = avatar ? 2 : 5;
   if (!allowed.includes(file.type) || !file.size || file.size > limit * 1024 * 1024) {
-    throw new Error(`Choose a JPG, PNG, WebP${avatar || profile === "profile-cover" ? "" : ", or GIF"} image up to ${limit} MB.`);
+    throw new Error(
+      `Choose a JPG, PNG, WebP${avatar || profile === "profile-cover" ? "" : ", or GIF"} image up to ${limit} MB.`,
+    );
   }
 }
 
@@ -26,7 +28,13 @@ export async function uploadImage(
   const ext = extensions[file.type];
   if (!ext) throw new Error("Unsupported image format.");
   const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-  const bucket = supabase.storage.from(profile === "avatar" ? "profile-avatars" : profile === "profile-cover" ? "profile-covers" : "post-covers");
+  const bucket = supabase.storage.from(
+    profile === "avatar"
+      ? "profile-avatars"
+      : profile === "profile-cover"
+        ? "profile-covers"
+        : "post-covers",
+  );
   const { error } = await bucket.upload(path, file, {
     cacheControl: "31536000",
     contentType: file.type,

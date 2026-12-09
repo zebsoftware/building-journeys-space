@@ -1,7 +1,9 @@
 import { supabase } from "@/integrations/supabase/client";
 
 export async function fetchAuthorStats(authorId: string) {
-  const { data, error } = await supabase.rpc("author_public_stats", { target_id: authorId }).single();
+  const { data, error } = await supabase
+    .rpc("author_public_stats", { target_id: authorId })
+    .single();
   if (error) throw error;
   return data;
 }
@@ -26,8 +28,11 @@ export async function setFollowing(userId: string, authorId: string, follow: boo
     });
     if (error && error.code !== "23505") throw error;
   } else {
-    const { error } = await supabase.from("author_follows").delete()
-      .eq("follower_id", userId).eq("following_id", authorId);
+    const { error } = await supabase
+      .from("author_follows")
+      .delete()
+      .eq("follower_id", userId)
+      .eq("following_id", authorId);
     if (error) throw error;
   }
 }

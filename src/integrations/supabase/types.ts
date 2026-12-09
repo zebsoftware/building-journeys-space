@@ -13,8 +13,20 @@ export type Database = {
         Insert: { follower_id: string; following_id: string; created_at?: string };
         Update: { follower_id?: string; following_id?: string; created_at?: string };
         Relationships: [
-          { foreignKeyName: "author_follows_follower_id_fkey"; columns: ["follower_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
-          { foreignKeyName: "author_follows_following_id_fkey"; columns: ["following_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }
+          {
+            foreignKeyName: "author_follows_follower_id_fkey";
+            columns: ["follower_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "author_follows_following_id_fkey";
+            columns: ["following_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
         ];
       };
       bookmarks: {

@@ -48,23 +48,28 @@ export async function deleteComment(id: string) {
 
 export async function fetchEngagement(postId: string, userId: string | null) {
   if (!userId) return { liked: false, reaction: null, bookmarked: false };
-  const [{ data: like, error: likeError }, { data: bookmark, error: bookmarkError }] = await Promise.all([
-    supabase
-      .from("likes")
-      .select("reaction")
-      .eq("post_id", postId)
-      .eq("user_id", userId)
-      .maybeSingle(),
-    supabase
-      .from("bookmarks")
-      .select("post_id")
-      .eq("post_id", postId)
-      .eq("user_id", userId)
-      .maybeSingle(),
-  ]);
+  const [{ data: like, error: likeError }, { data: bookmark, error: bookmarkError }] =
+    await Promise.all([
+      supabase
+        .from("likes")
+        .select("reaction")
+        .eq("post_id", postId)
+        .eq("user_id", userId)
+        .maybeSingle(),
+      supabase
+        .from("bookmarks")
+        .select("post_id")
+        .eq("post_id", postId)
+        .eq("user_id", userId)
+        .maybeSingle(),
+    ]);
   if (likeError) throw likeError;
   if (bookmarkError) throw bookmarkError;
-  return { liked: Boolean(like), reaction: isReaction(like?.reaction) ? like.reaction : null, bookmarked: Boolean(bookmark) };
+  return {
+    liked: Boolean(like),
+    reaction: isReaction(like?.reaction) ? like.reaction : null,
+    bookmarked: Boolean(bookmark),
+  };
 }
 
 export async function toggleLike(postId: string, userId: string, liked: boolean) {
@@ -109,15 +114,32 @@ export async function incrementViews(slug: string) {
   await supabase.rpc("increment_post_views", { _slug: slug });
 }
 
-export async function setReaction(postId: string, userId: string, reaction: Reaction | null, current: Reaction | null) {
+export async function setReaction(
+  postId: string,
+  userId: string,
+  reaction: Reaction | null,
+  current: Reaction | null,
+) {
   if (reaction === null) {
-    const { error } = await supabase.from("likes").delete().eq("post_id", postId).eq("user_id", userId);
+    const { error } = await supabase
+      .from("likes")
+      .delete()
+      .eq("post_id", postId)
+      .eq("user_id", userId);
     if (error) throw error;
   } else if (current !== null) {
-    const { error } = await supabase.from("likes").update({ reaction }).eq("post_id", postId).eq("user_id", userId).select("reaction").single();
+    const { error } = await supabase
+      .from("likes")
+      .update({ reaction })
+      .eq("post_id", postId)
+      .eq("user_id", userId)
+      .select("reaction")
+      .single();
     if (error) throw error;
   } else {
-    const { error } = await supabase.from("likes").insert({ post_id: postId, user_id: userId, reaction });
+    const { error } = await supabase
+      .from("likes")
+      .insert({ post_id: postId, user_id: userId, reaction });
     if (error) throw error;
   }
 }

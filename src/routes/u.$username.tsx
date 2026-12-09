@@ -44,7 +44,11 @@ function ProfileContent({ username }: { username: string }) {
     queryFn: () => fetchProfileByUsername(username),
   });
   const isOwner = Boolean(user && profile && user.id === profile.id);
-  const { data: posts = [], isError: postsError, isLoading: postsLoading } = useQuery({
+  const {
+    data: posts = [],
+    isError: postsError,
+    isLoading: postsLoading,
+  } = useQuery({
     queryKey: ["author-posts", profile?.id, user?.id ?? null, isOwner],
     queryFn: () => (profile ? fetchAuthorPosts(profile.id, isOwner) : Promise.resolve([])),
     enabled: Boolean(profile?.id),
@@ -137,8 +141,16 @@ function ProfileContent({ username }: { username: string }) {
       if (coverFile) coverUrl = await uploadImage(coverFile, user.id, "profile-cover");
       const { error } = await supabase
         .from("profiles")
-        .update({ display_name: displayName, bio: bio.trim() || null, avatar_url: avatarUrl, cover_url: coverUrl, interests })
-        .eq("id", user.id).select("id").single();
+        .update({
+          display_name: displayName,
+          bio: bio.trim() || null,
+          avatar_url: avatarUrl,
+          cover_url: coverUrl,
+          interests,
+        })
+        .eq("id", user.id)
+        .select("id")
+        .single();
       if (error) throw error;
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["profile", username] }),
@@ -175,20 +187,29 @@ function ProfileContent({ username }: { username: string }) {
     );
 
   const published = posts.filter((post) => post.status === "published");
-  const visiblePosts = isOwner && tab === "drafts" ? posts.filter((post) => post.status === "draft") : published;
-  const count = (value: number | undefined) => value === undefined ? "—" : compactNumber(value);
+  const visiblePosts =
+    isOwner && tab === "drafts" ? posts.filter((post) => post.status === "draft") : published;
+  const count = (value: number | undefined) => (value === undefined ? "—" : compactNumber(value));
 
   return (
     <SiteLayout>
       <section className="border-b border-line bg-card">
         <Container className="pt-8">
           {safeWebUrl(profile.cover_url) ? (
-            <img src={safeWebUrl(profile.cover_url)} alt="" className="h-40 w-full rounded-2xl object-cover sm:h-64" />
+            <img
+              src={safeWebUrl(profile.cover_url)}
+              alt=""
+              className="h-40 w-full rounded-2xl object-cover sm:h-64"
+            />
           ) : (
-          <div className="rounded-2xl border border-line bg-muted px-8 py-10 sm:py-14">
-            <p className="text-xs uppercase tracking-[0.2em] text-ember">The Founder · Writer profile</p>
-            <p className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">A story in progress.</p>
-          </div>
+            <div className="rounded-2xl border border-line bg-muted px-8 py-10 sm:py-14">
+              <p className="text-xs uppercase tracking-[0.2em] text-ember">
+                The Founder · Writer profile
+              </p>
+              <p className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">
+                A story in progress.
+              </p>
+            </div>
           )}
         </Container>
         <Container className="py-12">
@@ -222,25 +243,58 @@ function ProfileContent({ username }: { username: string }) {
               </div>
             </div>
           </div>
-          {stats.isError && <p role="alert" className="mt-3 text-xs text-inksoft">Profile statistics unavailable.</p>}
+          {stats.isError && (
+            <p role="alert" className="mt-3 text-xs text-inksoft">
+              Profile statistics unavailable.
+            </p>
+          )}
           {!isOwner && (
             <div className="mt-6">
               {user ? (
                 <button
                   type="button"
-                  disabled={relationship.isPending || relationship.isError || followMutation.isPending}
+                  disabled={
+                    relationship.isPending || relationship.isError || followMutation.isPending
+                  }
                   aria-pressed={relationship.data === true}
                   onClick={() => followMutation.mutate(!relationship.data)}
                   className="rounded-full border border-line bg-ink px-6 py-2.5 text-sm text-background disabled:opacity-50"
                 >
-                  {followMutation.isPending ? "Updating…" : relationship.isError ? "Follow unavailable" : relationship.isPending ? "Loading…" : relationship.data ? "Following · Unfollow" : "Follow writer"}
+                  {followMutation.isPending
+                    ? "Updating…"
+                    : relationship.isError
+                      ? "Follow unavailable"
+                      : relationship.isPending
+                        ? "Loading…"
+                        : relationship.data
+                          ? "Following · Unfollow"
+                          : "Follow writer"}
                 </button>
               ) : (
-                <Link to="/auth" className="inline-block rounded-full bg-ink px-6 py-2.5 text-sm text-background">Sign in to follow</Link>
+                <Link
+                  to="/auth"
+                  className="inline-block rounded-full bg-ink px-6 py-2.5 text-sm text-background"
+                >
+                  Sign in to follow
+                </Link>
               )}
             </div>
           )}
-          {!!profile.interests?.length && <div className="mt-5 flex flex-wrap gap-2">{CATEGORIES.filter((category) => profile.interests.includes(category.slug)).map((category) => <Link key={category.slug} to={category.path} className="rounded-full border border-line px-3 py-1 text-xs text-inksoft">{category.shortLabel}</Link>)}</div>}
+          {!!profile.interests?.length && (
+            <div className="mt-5 flex flex-wrap gap-2">
+              {CATEGORIES.filter((category) => profile.interests.includes(category.slug)).map(
+                (category) => (
+                  <Link
+                    key={category.slug}
+                    to={category.path}
+                    className="rounded-full border border-line px-3 py-1 text-xs text-inksoft"
+                  >
+                    {category.shortLabel}
+                  </Link>
+                ),
+              )}
+            </div>
+          )}
           {isOwner && (
             <div className="mt-6">
               <button
@@ -296,21 +350,64 @@ function ProfileContent({ username }: { username: string }) {
               </label>
               <label className="mt-5 block text-sm">
                 Cover image
-                <input type="file" accept="image/jpeg,image/png,image/webp" disabled={saving} className={inputClass} onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  if (!file) return;
-                  try { validateImage(file, "profile-cover"); setCoverFile(file); setRemoveCover(false); }
-                  catch (error) { toast.error(error instanceof Error ? error.message : "Invalid cover image"); }
-                }} />
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  disabled={saving}
+                  className={inputClass}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      validateImage(file, "profile-cover");
+                      setCoverFile(file);
+                      setRemoveCover(false);
+                    } catch (error) {
+                      toast.error(error instanceof Error ? error.message : "Invalid cover image");
+                    }
+                  }}
+                />
               </label>
-              <p className="mt-2 text-xs text-inksoft">Public image · JPG, PNG or WebP · up to 5 MB</p>
+              <p className="mt-2 text-xs text-inksoft">
+                Public image · JPG, PNG or WebP · up to 5 MB
+              </p>
               {coverFile && <p className="mt-2 text-sm">{coverFile.name}</p>}
-              <button type="button" disabled={saving} onClick={() => { setCoverFile(null); setRemoveCover(true); }} className="mt-2 text-xs underline-link">Remove cover</button>
-              {removeCover && <p className="mt-2 text-xs text-inksoft">Cover will be removed from your profile when saved.</p>}
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => {
+                  setCoverFile(null);
+                  setRemoveCover(true);
+                }}
+                className="mt-2 text-xs underline-link"
+              >
+                Remove cover
+              </button>
+              {removeCover && (
+                <p className="mt-2 text-xs text-inksoft">
+                  Cover will be removed from your profile when saved.
+                </p>
+              )}
               <fieldset disabled={saving} className="mt-6">
                 <legend className="text-sm">Public interests</legend>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {CATEGORIES.map((category) => <button key={category.slug} type="button" aria-pressed={interests.includes(category.slug)} onClick={() => setInterests((current) => current.includes(category.slug) ? current.filter((item) => item !== category.slug) : [...current, category.slug])} className={`rounded-full border border-line px-3 py-2 text-xs ${interests.includes(category.slug) ? "bg-ink text-background" : "text-inksoft"}`}>{category.shortLabel}</button>)}
+                  {CATEGORIES.map((category) => (
+                    <button
+                      key={category.slug}
+                      type="button"
+                      aria-pressed={interests.includes(category.slug)}
+                      onClick={() =>
+                        setInterests((current) =>
+                          current.includes(category.slug)
+                            ? current.filter((item) => item !== category.slug)
+                            : [...current, category.slug],
+                        )
+                      }
+                      className={`rounded-full border border-line px-3 py-2 text-xs ${interests.includes(category.slug) ? "bg-ink text-background" : "text-inksoft"}`}
+                    >
+                      {category.shortLabel}
+                    </button>
+                  ))}
                 </div>
               </fieldset>
               <p className="mt-3 text-xs text-inksoft">
@@ -330,11 +427,21 @@ function ProfileContent({ username }: { username: string }) {
       </section>
       <Container className="py-12">
         <div className="mb-8 flex flex-wrap gap-3 border-b border-line pb-4">
-          <button type="button" aria-pressed={tab === "published"} onClick={() => setTab("published")} className={`rounded-full px-5 py-2 text-sm ${tab === "published" ? "bg-ink text-background" : "text-inksoft hover:bg-muted"}`}>
+          <button
+            type="button"
+            aria-pressed={tab === "published"}
+            onClick={() => setTab("published")}
+            className={`rounded-full px-5 py-2 text-sm ${tab === "published" ? "bg-ink text-background" : "text-inksoft hover:bg-muted"}`}
+          >
             Published
           </button>
           {isOwner && (
-            <button type="button" aria-pressed={tab === "drafts"} onClick={() => setTab("drafts")} className={`rounded-full px-5 py-2 text-sm ${tab === "drafts" ? "bg-ink text-background" : "text-inksoft hover:bg-muted"}`}>
+            <button
+              type="button"
+              aria-pressed={tab === "drafts"}
+              onClick={() => setTab("drafts")}
+              className={`rounded-full px-5 py-2 text-sm ${tab === "drafts" ? "bg-ink text-background" : "text-inksoft hover:bg-muted"}`}
+            >
               Private drafts
             </button>
           )}
@@ -342,9 +449,13 @@ function ProfileContent({ username }: { username: string }) {
         {postsLoading ? (
           <p className="py-12 text-sm text-inksoft">Loading writing…</p>
         ) : postsError ? (
-          <p role="alert" className="py-12 text-sm text-inksoft">Writing could not load. Please refresh.</p>
+          <p role="alert" className="py-12 text-sm text-inksoft">
+            Writing could not load. Please refresh.
+          </p>
         ) : visiblePosts.length === 0 ? (
-          <p className="py-12 text-sm text-inksoft">{tab === "drafts" && isOwner ? "No saved drafts yet." : "Nothing published yet."}</p>
+          <p className="py-12 text-sm text-inksoft">
+            {tab === "drafts" && isOwner ? "No saved drafts yet." : "Nothing published yet."}
+          </p>
         ) : (
           <div className="grid gap-x-12 md:grid-cols-2">
             {visiblePosts.map((post) => (

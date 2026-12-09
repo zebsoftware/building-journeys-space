@@ -26,7 +26,9 @@ function FollowingPage() {
     enabled: Boolean(user) && !loading,
   });
   const posts = Array.from(
-    new Map((feed.data?.pages.flatMap((page) => page.posts) ?? []).map((post) => [post.id, post])).values(),
+    new Map(
+      (feed.data?.pages.flatMap((page) => page.posts) ?? []).map((post) => [post.id, post]),
+    ).values(),
   );
 
   return (
@@ -39,8 +41,16 @@ function FollowingPage() {
             Keep up with the people whose stories, ideas and journeys matter to you.
           </p>
           <nav aria-label="Reading feeds" className="mt-6 flex flex-wrap gap-3">
-            <Link to="/" className="rounded-full border border-line px-4 py-2 text-sm">Discover</Link>
-            <Link to="/following" aria-current="page" className="rounded-full bg-ink px-4 py-2 text-sm text-background">Following</Link>
+            <Link to="/" className="rounded-full border border-line px-4 py-2 text-sm">
+              Discover
+            </Link>
+            <Link
+              to="/following"
+              aria-current="page"
+              className="rounded-full bg-ink px-4 py-2 text-sm text-background"
+            >
+              Following
+            </Link>
           </nav>
         </Container>
       </section>
@@ -50,31 +60,58 @@ function FollowingPage() {
         ) : !user ? (
           <div className="rounded-2xl border border-line bg-card p-8">
             <h2 className="font-display text-2xl">Make reading personal.</h2>
-            <p className="mt-3 text-sm text-inksoft">Sign in to follow writers and see their latest work here.</p>
-            <Link to="/auth" className="mt-5 inline-block rounded-full bg-ink px-5 py-2.5 text-sm text-background">Sign in</Link>
+            <p className="mt-3 text-sm text-inksoft">
+              Sign in to follow writers and see their latest work here.
+            </p>
+            <Link
+              to="/auth"
+              className="mt-5 inline-block rounded-full bg-ink px-5 py-2.5 text-sm text-background"
+            >
+              Sign in
+            </Link>
           </div>
         ) : feed.isPending ? (
           <p className="text-sm text-inksoft">Loading your feed…</p>
         ) : feed.isError && !posts.length ? (
           <div role="alert" className="text-sm text-inksoft">
             Your feed could not load.{" "}
-            <button type="button" className="underline-link" onClick={() => void feed.refetch()}>Try again</button>
+            <button type="button" className="underline-link" onClick={() => void feed.refetch()}>
+              Try again
+            </button>
           </div>
         ) : !posts.length && !feed.hasNextPage ? (
           <div className="rounded-2xl border border-line bg-card p-8">
             <h2 className="font-display text-2xl">Your feed is waiting for stories.</h2>
-            <p className="mt-3 text-sm text-inksoft">Follow writers you discover to see their published articles here.</p>
-            <Link to="/search" className="mt-5 inline-block rounded-full bg-ink px-5 py-2.5 text-sm text-background">Discover writing</Link>
+            <p className="mt-3 text-sm text-inksoft">
+              Follow writers you discover to see their published articles here.
+            </p>
+            <Link
+              to="/search"
+              className="mt-5 inline-block rounded-full bg-ink px-5 py-2.5 text-sm text-background"
+            >
+              Discover writing
+            </Link>
           </div>
         ) : (
           <div className="grid gap-x-12 md:grid-cols-2">
-            {posts.map((post) => <PostRowItem key={post.id} post={post} />)}
+            {posts.map((post) => (
+              <PostRowItem key={post.id} post={post} />
+            ))}
           </div>
         )}
         {user && feed.hasNextPage && (
           <div className="mt-8 text-center">
-            <button type="button" disabled={feed.isFetchingNextPage} onClick={() => void feed.fetchNextPage()} className="rounded-full border border-line px-6 py-3 text-sm disabled:opacity-50">
-              {feed.isFetchingNextPage ? "Loading…" : feed.isFetchNextPageError ? "Retry loading more" : "Load more"}
+            <button
+              type="button"
+              disabled={feed.isFetchingNextPage}
+              onClick={() => void feed.fetchNextPage()}
+              className="rounded-full border border-line px-6 py-3 text-sm disabled:opacity-50"
+            >
+              {feed.isFetchingNextPage
+                ? "Loading…"
+                : feed.isFetchNextPageError
+                  ? "Retry loading more"
+                  : "Load more"}
             </button>
           </div>
         )}

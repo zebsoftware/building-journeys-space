@@ -1,4 +1,10 @@
-export const REPORT_REASONS = ["Spam", "Harassment or hate", "Copyright concern", "Privacy concern", "Other"] as const;
+export const REPORT_REASONS = [
+  "Spam",
+  "Harassment or hate",
+  "Copyright concern",
+  "Privacy concern",
+  "Other",
+] as const;
 
 export const COMMENT_LIMIT = 2000;
 
@@ -12,8 +18,10 @@ export function orderDiscussion<T extends { id: string; parent_id: string | null
   const known = new Set(comments.map((comment) => comment.id));
   const children = new Map<string | null, T[]>();
   for (const comment of comments) {
-    const parent = comment.parent_id && known.has(comment.parent_id) && comment.parent_id !== comment.id
-      ? comment.parent_id : null;
+    const parent =
+      comment.parent_id && known.has(comment.parent_id) && comment.parent_id !== comment.id
+        ? comment.parent_id
+        : null;
     const group = children.get(parent) ?? [];
     group.push(comment);
     children.set(parent, group);
@@ -29,7 +37,8 @@ export function orderDiscussion<T extends { id: string; parent_id: string | null
       result.push(item);
       const replies = children.get(item.comment.id) ?? [];
       for (let i = replies.length - 1; i >= 0; i--) {
-        stack.push({ comment: replies[i], depth: Math.min(item.depth + 1, 2) });
+        const reply = replies[i];
+        if (reply) stack.push({ comment: reply, depth: Math.min(item.depth + 1, 2) });
       }
     }
   }

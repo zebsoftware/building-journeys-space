@@ -74,7 +74,11 @@ function AdminPage() {
     enabled: !loading && Boolean(user) && isAdmin,
   });
 
-  const { data: reports = [], isError: reportsError, isLoading: reportsLoading } = useQuery({
+  const {
+    data: reports = [],
+    isError: reportsError,
+    isLoading: reportsLoading,
+  } = useQuery({
     queryKey: ["admin-reports", user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -141,7 +145,12 @@ function AdminPage() {
 
   const resolveReport = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("reports").update({ resolved: true }).eq("id", id).select("id").single();
+      const { error } = await supabase
+        .from("reports")
+        .update({ resolved: true })
+        .eq("id", id)
+        .select("id")
+        .single();
       if (error) throw error;
     },
     onSuccess: () => {
@@ -291,13 +300,35 @@ function AdminPage() {
         )}
 
         <h2 className="mt-14 border-b border-line pb-4 font-display text-2xl">Reports</h2>
-        {reportsLoading ? <p className="py-6 text-sm text-inksoft">Loading reports…</p> : reportsError ? <p role="alert" className="py-6 text-sm text-destructive">Reports could not load.</p> : reports.length === 0 ? (
+        {reportsLoading ? (
+          <p className="py-6 text-sm text-inksoft">Loading reports…</p>
+        ) : reportsError ? (
+          <p role="alert" className="py-6 text-sm text-destructive">
+            Reports could not load.
+          </p>
+        ) : reports.length === 0 ? (
           <p className="py-6 text-sm text-inksoft">No reports. The community is behaving.</p>
         ) : (
           <ul className="divide-y divide-line">
             {reports.map((report) => (
               <li key={report.id} className="flex items-center gap-4 py-4 text-sm">
-                <div className="min-w-0 flex-1"><p>{report.reason}</p><p className="mt-1 break-all text-xs text-inksoft">{report.comment_id ? `Comment: ${report.comment_id}` : `Post: ${report.post_id ?? "Unavailable"}`}</p>{report.post_id && posts.find((post) => post.id === report.post_id) && <Link to="/post/$slug" params={{ slug: posts.find((post) => post.id === report.post_id)!.slug }} className="text-xs underline-link">Review article</Link>}</div>
+                <div className="min-w-0 flex-1">
+                  <p>{report.reason}</p>
+                  <p className="mt-1 break-all text-xs text-inksoft">
+                    {report.comment_id
+                      ? `Comment: ${report.comment_id}`
+                      : `Post: ${report.post_id ?? "Unavailable"}`}
+                  </p>
+                  {report.post_id && posts.find((post) => post.id === report.post_id) && (
+                    <Link
+                      to="/post/$slug"
+                      params={{ slug: posts.find((post) => post.id === report.post_id)!.slug }}
+                      className="text-xs underline-link"
+                    >
+                      Review article
+                    </Link>
+                  )}
+                </div>
                 <span className="text-xs text-inksoft">{formatDate(report.created_at)}</span>
                 {report.resolved ? (
                   <span className="text-xs text-inksoft">Resolved</span>
