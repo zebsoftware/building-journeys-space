@@ -8,6 +8,27 @@ export type Database = {
   };
   public: {
     Tables: {
+      author_follows: {
+        Row: { follower_id: string; following_id: string; created_at: string };
+        Insert: { follower_id: string; following_id: string; created_at?: string };
+        Update: { follower_id?: string; following_id?: string; created_at?: string };
+        Relationships: [
+          {
+            foreignKeyName: "author_follows_follower_id_fkey";
+            columns: ["follower_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "author_follows_following_id_fkey";
+            columns: ["following_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       bookmarks: {
         Row: {
           created_at: string;
@@ -86,16 +107,19 @@ export type Database = {
       likes: {
         Row: {
           created_at: string;
+          reaction: string;
           post_id: string;
           user_id: string;
         };
         Insert: {
           created_at?: string;
+          reaction?: string;
           post_id: string;
           user_id: string;
         };
         Update: {
           created_at?: string;
+          reaction?: string;
           post_id?: string;
           user_id?: string;
         };
@@ -186,6 +210,8 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null;
+          cover_url: string | null;
+          interests: Database["public"]["Enums"]["post_category"][];
           bio: string | null;
           created_at: string;
           display_name: string;
@@ -195,6 +221,8 @@ export type Database = {
         };
         Insert: {
           avatar_url?: string | null;
+          cover_url?: string | null;
+          interests?: Database["public"]["Enums"]["post_category"][];
           bio?: string | null;
           created_at?: string;
           display_name: string;
@@ -204,6 +232,8 @@ export type Database = {
         };
         Update: {
           avatar_url?: string | null;
+          cover_url?: string | null;
+          interests?: Database["public"]["Enums"]["post_category"][];
           bio?: string | null;
           created_at?: string;
           display_name?: string;
@@ -284,6 +314,14 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      following_feed_ids: {
+        Args: { page_offset?: number; page_size?: number };
+        Returns: { post_id: string }[];
+      };
+      author_public_stats: {
+        Args: { target_id: string };
+        Returns: { followers: number; following: number; published: number; likes: number }[];
+      };
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"];

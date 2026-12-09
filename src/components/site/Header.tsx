@@ -115,6 +115,15 @@ export function Header() {
               {category.label}
             </Link>
           ))}
+          {user && (
+            <Link
+              to="/following"
+              onClick={() => setOpen(false)}
+              className="rounded-lg px-2 py-2 text-sm text-inksoft hover:bg-muted hover:text-ink"
+            >
+              Following
+            </Link>
+          )}
           <Link
             to="/write"
             onClick={() => setOpen(false)}

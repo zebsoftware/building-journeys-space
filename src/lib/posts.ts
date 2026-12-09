@@ -12,6 +12,8 @@ export type Author = {
   bio: string | null;
 };
 
+export type PublicProfile = Author & { cover_url: string | null; interests: CategorySlug[] };
+
 export type PostRow = {
   id: string;
   slug: string;
@@ -111,12 +113,12 @@ export async function fetchAuthorPosts(
   return (data ?? []) as unknown as PostSummary[];
 }
 
-export async function fetchProfileByUsername(username: string): Promise<Author | null> {
+export async function fetchProfileByUsername(username: string): Promise<PublicProfile | null> {
   const { data, error } = await supabase
     .from("profiles")
-    .select("id,username,display_name,avatar_url,bio,created_at")
+    .select("id,username,display_name,avatar_url,bio,created_at,cover_url,interests")
     .eq("username", username)
     .maybeSingle();
   if (error) throw error;
-  return (data as unknown as Author) ?? null;
+  return (data as unknown as PublicProfile) ?? null;
 }

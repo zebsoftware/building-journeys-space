@@ -1,3 +1,5 @@
+import { validComment } from "@/lib/discussion";
+import { isReaction, type Reaction } from "@/lib/reactions";
 import { supabase } from "@/integrations/supabase/client";
 import { POST_SUMMARY_SELECT, type Author, type PostSummary } from "@/lib/posts";
 
@@ -29,37 +31,45 @@ export async function addComment(input: {
   body: string;
   parentId?: string | null;
 }) {
+  if (!validComment(input.body)) throw new Error("Responses must contain 1–2000 characters.");
   const { error } = await supabase.from("comments").insert({
     post_id: input.postId,
     author_id: input.authorId,
-    body: input.body,
+    body: input.body.trim(),
     parent_id: input.parentId ?? null,
   });
   if (error) throw error;
 }
 
 export async function deleteComment(id: string) {
-  const { error } = await supabase.from("comments").delete().eq("id", id);
+  const { error } = await supabase.from("comments").delete().eq("id", id).select("id").single();
   if (error) throw error;
 }
 
 export async function fetchEngagement(postId: string, userId: string | null) {
-  if (!userId) return { liked: false, bookmarked: false };
-  const [{ data: like }, { data: bookmark }] = await Promise.all([
-    supabase
-      .from("likes")
-      .select("post_id")
-      .eq("post_id", postId)
-      .eq("user_id", userId)
-      .maybeSingle(),
-    supabase
-      .from("bookmarks")
-      .select("post_id")
-      .eq("post_id", postId)
-      .eq("user_id", userId)
-      .maybeSingle(),
-  ]);
-  return { liked: Boolean(like), bookmarked: Boolean(bookmark) };
+  if (!userId) return { liked: false, reaction: null, bookmarked: false };
+  const [{ data: like, error: likeError }, { data: bookmark, error: bookmarkError }] =
+    await Promise.all([
+      supabase
+        .from("likes")
+        .select("reaction")
+        .eq("post_id", postId)
+        .eq("user_id", userId)
+        .maybeSingle(),
+      supabase
+        .from("bookmarks")
+        .select("post_id")
+        .eq("post_id", postId)
+        .eq("user_id", userId)
+        .maybeSingle(),
+    ]);
+  if (likeError) throw likeError;
+  if (bookmarkError) throw bookmarkError;
+  return {
+    liked: Boolean(like),
+    reaction: isReaction(like?.reaction) ? like.reaction : null,
+    bookmarked: Boolean(bookmark),
+  };
 }
 
 export async function toggleLike(postId: string, userId: string, liked: boolean) {
@@ -102,4 +112,34 @@ export async function fetchBookmarkedPosts(userId: string) {
 
 export async function incrementViews(slug: string) {
   await supabase.rpc("increment_post_views", { _slug: slug });
+}
+
+export async function setReaction(
+  postId: string,
+  userId: string,
+  reaction: Reaction | null,
+  current: Reaction | null,
+) {
+  if (reaction === null) {
+    const { error } = await supabase
+      .from("likes")
+      .delete()
+      .eq("post_id", postId)
+      .eq("user_id", userId);
+    if (error) throw error;
+  } else if (current !== null) {
+    const { error } = await supabase
+      .from("likes")
+      .update({ reaction })
+      .eq("post_id", postId)
+      .eq("user_id", userId)
+      .select("reaction")
+      .single();
+    if (error) throw error;
+  } else {
+    const { error } = await supabase
+      .from("likes")
+      .insert({ post_id: postId, user_id: userId, reaction });
+    if (error) throw error;
+  }
 }
