@@ -8,6 +8,8 @@ import { Container, SiteLayout } from "@/components/site/SiteLayout";
 import { InitialAvatar } from "@/components/site/InitialAvatar";
 import { SafeArticle } from "@/components/site/SafeArticle";
 import { PostImage } from "@/components/site/PostImage";
+import { ReportButton } from "@/components/site/ReportButton";
+import { COMMENT_LIMIT, orderDiscussion, validComment } from "@/lib/discussion";
 import { PostRowItem } from "@/components/site/PostCard";
 import { useAuth } from "@/hooks/useAuth";
 import { REACTIONS, nextReaction, type Reaction } from "@/lib/reactions";
@@ -97,6 +99,8 @@ function PostPage() {
   const { user, profile, isAdmin, loading } = useAuth();
   const qc = useQueryClient();
   const [draft, setDraft] = useState("");
+  const [replyTo, setReplyTo] = useState<string | null>(null);
+  useEffect(() => { setDraft(""); setReplyTo(null); }, [slug, user?.id]);
 
   const { data: queriedPost, isLoading } = useQuery({
     queryKey: ["post", slug, user?.id ?? null],
@@ -117,7 +121,7 @@ function PostPage() {
     if (published) void incrementViews(slug);
   }, [published, slug]);
 
-  const { data: comments = [] } = useQuery({
+  const { data: comments = [], isError: commentsError, isLoading: commentsLoading } = useQuery({
     queryKey: ["comments", post?.id, user?.id ?? null],
     queryFn: () => fetchComments(post!.id),
     enabled: !loading && Boolean(post?.id) && published,
@@ -153,9 +157,10 @@ function PostPage() {
   });
 
   const commentMutation = useMutation({
-    mutationFn: () => addComment({ postId: post!.id, authorId: user!.id, body: draft.trim() }),
+    mutationFn: () => addComment({ postId: post!.id, authorId: user!.id, body: draft.trim(), parentId: replyTo }),
     onSuccess: () => {
       setDraft("");
+      setReplyTo(null);
       void qc.invalidateQueries({ queryKey: ["comments", post?.id] });
       void qc.invalidateQueries({ queryKey: ["post", slug] });
     },
@@ -164,7 +169,8 @@ function PostPage() {
 
   const removeComment = useMutation({
     mutationFn: (id: string) => deleteComment(id),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["comments", post?.id] }),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ["comments", post?.id] }); void qc.invalidateQueries({ queryKey: ["post", slug] }); },
+    onError: () => toast.error("Could not delete response."),
   });
 
   if (!post && (loading || isLoading)) {
@@ -309,6 +315,7 @@ function PostPage() {
               {engagementError && <p role="alert" className="mt-3 text-xs text-inksoft">Reactions could not load. Please refresh.</p>}
             </section>
           )}
+          {published && <div className="mt-6"><ReportButton key={`${post.id}:${user?.id ?? "guest"}`} postId={post.id} /></div>}
           <section aria-label="About the author" className="mt-12 border-t border-line pt-8">
             <p className="mb-4 text-xs uppercase tracking-[0.18em] text-ember">Written by</p>
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -335,14 +342,17 @@ function PostPage() {
         </Container>
 
         {/* Comments */}
-        <Container className="max-w-[760px] border-t border-line py-14">
+        {published && <Container className="max-w-[760px] border-t border-line py-14">
           <h2 className="flex items-center gap-3 font-display text-2xl">
             <MessageCircle className="size-5 text-ember" /> {post.comment_count} responses
           </h2>
 
           {user && published ? (
             <div className="mt-6">
+              {replyTo && <div className="mb-3 flex items-center gap-3 text-xs text-inksoft">Replying to {comments.find((comment) => comment.id === replyTo)?.author?.display_name ?? "a response"}<button type="button" onClick={() => setReplyTo(null)} className="underline-link">Cancel reply</button></div>}
               <textarea
+                id="response-editor"
+                maxLength={COMMENT_LIMIT}
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
                 rows={4}
@@ -351,11 +361,11 @@ function PostPage() {
               />
               <button
                 type="button"
-                disabled={!draft.trim() || commentMutation.isPending}
+                disabled={!validComment(draft) || commentMutation.isPending}
                 onClick={() => commentMutation.mutate()}
                 className="mt-3 rounded-full bg-ink px-5 py-2.5 text-sm text-background transition-opacity hover:opacity-90 disabled:opacity-40"
               >
-                Post response
+                {replyTo ? "Post reply" : "Post response"}
               </button>
             </div>
           ) : (
@@ -368,8 +378,10 @@ function PostPage() {
           )}
 
           <div className="mt-10 space-y-8">
-            {comments.map((comment) => (
-              <div key={comment.id} className="flex gap-4">
+            {commentsLoading && <p className="text-sm text-inksoft">Loading responses…</p>}
+            {commentsError && <p role="alert" className="text-sm text-inksoft">Responses could not load.</p>}
+            {orderDiscussion(comments).map(({ comment, depth }) => (
+              <div key={comment.id} className={`flex gap-3 ${depth === 1 ? "ml-4 border-l border-line pl-3 sm:ml-8" : depth === 2 ? "ml-8 border-l border-line pl-3 sm:ml-14" : ""}`}>
                 <InitialAvatar
                   name={comment.author?.display_name ?? "Anonymous"}
                   url={comment.author?.avatar_url}
@@ -383,22 +395,27 @@ function PostPage() {
                       <button
                         type="button"
                         aria-label="Delete comment"
-                        onClick={() => removeComment.mutate(comment.id)}
+                        disabled={removeComment.isPending}
+                        onClick={() => { if (window.confirm("Delete this response and its replies?")) removeComment.mutate(comment.id); }}
                         className="ml-auto text-inksoft hover:text-destructive"
                       >
                         <Trash2 className="size-3.5" />
                       </button>
                     ) : null}
                   </div>
-                  <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{comment.body}</p>
+                  <p className="mt-2 break-words whitespace-pre-wrap text-sm leading-relaxed">{comment.body}</p>
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    {user && <button type="button" className="text-xs underline-link" onClick={() => { setReplyTo(comment.id); document.getElementById("response-editor")?.focus(); }}>Reply</button>}
+                    <ReportButton key={`${comment.id}:${user?.id ?? "guest"}`} commentId={comment.id} />
+                  </div>
                 </div>
               </div>
             ))}
-            {comments.length === 0 ? (
+            {!commentsLoading && !commentsError && comments.length === 0 ? (
               <p className="text-sm text-inksoft">No responses yet. Be the first.</p>
             ) : null}
           </div>
-        </Container>
+        </Container>}
 
         {/* Related */}
         {related.filter((item) => item.id !== post.id).length ? (

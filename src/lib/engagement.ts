@@ -1,3 +1,4 @@
+import { validComment } from "@/lib/discussion";
 import { isReaction, type Reaction } from "@/lib/reactions";
 import { supabase } from "@/integrations/supabase/client";
 import { POST_SUMMARY_SELECT, type Author, type PostSummary } from "@/lib/posts";
@@ -30,17 +31,18 @@ export async function addComment(input: {
   body: string;
   parentId?: string | null;
 }) {
+  if (!validComment(input.body)) throw new Error("Responses must contain 1–2000 characters.");
   const { error } = await supabase.from("comments").insert({
     post_id: input.postId,
     author_id: input.authorId,
-    body: input.body,
+    body: input.body.trim(),
     parent_id: input.parentId ?? null,
   });
   if (error) throw error;
 }
 
 export async function deleteComment(id: string) {
-  const { error } = await supabase.from("comments").delete().eq("id", id);
+  const { error } = await supabase.from("comments").delete().eq("id", id).select("id").single();
   if (error) throw error;
 }
 
