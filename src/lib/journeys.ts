@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { plainUpdateHtml, type UpdateType } from "@/lib/journey-timeline";
 import type { Database } from "@/integrations/supabase/types";
 import { journeySlug, validateJourney, type JourneyForm } from "@/lib/journey-form";
 
@@ -44,8 +45,10 @@ export async function discoverJourneys(offset = 0) {
   return data ?? [];
 }
 
-export async function fetchJourneyUpdates(id: string, offset = 0) {
-  const { data, error } = await supabase.from("posts").select("id,slug,title,subtitle,content,journey_entry_date,update_type,status").eq("journey_id", id).eq("status", "published").order("journey_entry_date", { ascending: false }).order("id").range(offset, offset + 19);
+export async function fetchJourneyUpdates(id: string, offset = 0, includeDrafts = false) {
+  let query = supabase.from("posts").select("id,slug,title,subtitle,content,journey_entry_date,update_type,status").eq("journey_id", id);
+  if (!includeDrafts) query = query.eq("status", "published");
+  const { data, error } = await query.order("journey_entry_date", { ascending: false }).order("id").range(offset, offset + 19);
   if (error) throw error;
   return data ?? [];
 }
@@ -94,4 +97,22 @@ export async function fetchFollowedJourneys(userId: string, offset = 0) {
   const result = await supabase.from("journeys").select("*").in("id", ids).eq("visibility", "public");
   if (result.error) throw result.error;
   return { journeys: result.data ?? [], next: ids.length === 20 };
+}
+
+export async function createJourneyUpdate(journey: Journey, userId: string, title: string, body: string, type: UpdateType, date: string, status: "draft" | "published") {
+  if (journey.author_id !== userId || journey.status === "archived") throw new Error("This journey cannot be updated.");
+  if (title.trim().length < 3 || title.trim().length > 150 || !body.trim() || body.length > 20000 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date < journey.start_date) throw new Error("Check title, text and entry date.");
+  const { error } = await supabase.from("posts").insert({
+    author_id: userId, journey_id: journey.id, title: title.trim(), slug: journeySlug(title, crypto.randomUUID().slice(0, 12)), category: journey.category,
+    content: plainUpdateHtml(body), update_type: type, journey_entry_date: date, status,
+    published_at: status === "published" ? new Date().toISOString() : null,
+    read_minutes: Math.max(1, Math.ceil(body.trim().split(/\s+/).length / 200)),
+    day_number: null,
+  });
+  if (error) throw error;
+}
+
+export async function publishJourneyDraft(id: string, journeyId: string, userId: string) {
+  const { error } = await supabase.from("posts").update({ status: "published", published_at: new Date().toISOString() }).eq("id", id).eq("journey_id", journeyId).eq("author_id", userId).eq("status", "draft").select("id").single();
+  if (error) throw error;
 }

@@ -6,6 +6,8 @@ import { SafeArticle } from "@/components/site/SafeArticle";
 import { useAuth } from "@/hooks/useAuth";
 import { categoryLabel } from "@/lib/categories";
 import { addMilestone, deleteMilestone, fetchJourney, fetchJourneyUpdates, fetchMilestones, isFollowingJourney, setJourneyFollow, toggleMilestone, type Journey, type Milestone } from "@/lib/journeys";
+import { JourneyUpdateForm } from "@/components/site/JourneyUpdateForm";
+import { publishJourneyDraft } from "@/lib/journeys";
 import { journeyDay } from "@/lib/journey-timeline";
 
 export const Route = createFileRoute("/journey/$slug")({
@@ -27,7 +29,7 @@ function JourneyDetail({ journey, userId }: { journey: Journey; userId?: string 
   const qc = useQueryClient();
   const scope = userId ?? "guest";
   const updates = useInfiniteQuery({
-    queryKey: ["journey-updates", journey.id, scope], queryFn: ({ pageParam }) => fetchJourneyUpdates(journey.id, pageParam),
+    queryKey: ["journey-updates", journey.id, scope], queryFn: ({ pageParam }) => fetchJourneyUpdates(journey.id, pageParam, owner),
     initialPageParam: 0, getNextPageParam: (last, pages) => last.length === 20 ? pages.length * 20 : undefined,
   });
   const milestones = useQuery({ queryKey: ["journey-milestones", journey.id, scope], queryFn: () => fetchMilestones(journey.id) });
@@ -44,6 +46,7 @@ function JourneyDetail({ journey, userId }: { journey: Journey; userId?: string 
   const items = milestones.data ?? [];
   const done = items.filter((item) => item.completed_at).length;
   const entries = updates.data?.pages.flat() ?? [];
+  const publish = useMutation({ mutationFn: (id: string) => publishJourneyDraft(id, journey.id, userId!), onSuccess: async () => { await qc.invalidateQueries({ queryKey: ["journey-updates", journey.id] }); } });
   return <>
     <p className="text-xs uppercase tracking-widest text-ember">{categoryLabel(journey.category)} · {journey.status} · {journey.visibility}</p>
     <h1 className="mt-4 break-words font-display text-5xl">{journey.title}</h1>
@@ -74,10 +77,14 @@ function JourneyDetail({ journey, userId }: { journey: Journey; userId?: string 
     </section>
     <section className="mt-12">
       <h2 className="font-display text-3xl">Progress timeline</h2>
+      {owner && userId && journey.status !== "archived" && <JourneyUpdateForm journey={journey} userId={userId} />}
+      {publish.isError && <p role="alert">Could not publish draft.</p>}
       {updates.isPending ? <p className="mt-4">Loading updates…</p> : updates.isError && !entries.length ? <p role="alert">Updates could not load.</p> : !entries.length ? <p className="mt-4 text-inksoft">No updates yet.</p> : entries.map((entry) => <article key={entry.id} className="mt-6 border-l-2 border-line pl-5">
         <p className="text-xs uppercase tracking-widest text-ember">{entry.journey_entry_date} · Day {journeyDay(journey.start_date, entry.journey_entry_date ?? journey.start_date)} · {entry.update_type}</p>
         <h3 className="mt-2 font-display text-2xl">{entry.title}</h3>
         <SafeArticle html={entry.content} />
+        {entry.status === "draft" && owner && journey.status !== "archived" && <button disabled={publish.isPending} onClick={() => { if (window.confirm("Publish this update to the journey?")) publish.mutate(entry.id); }} className="mt-3 rounded-full border border-line px-4 py-2 text-sm">Publish draft</button>}
+        {entry.status === "draft" && <p className="text-xs text-inksoft">Draft · only you can see this</p>}
       </article>)}
       {updates.hasNextPage && <button className="mt-5 rounded-full border border-line px-4 py-2" disabled={updates.isFetchingNextPage} onClick={() => void updates.fetchNextPage()}>Load more updates</button>}
     </section>
