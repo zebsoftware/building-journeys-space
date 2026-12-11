@@ -33,6 +33,9 @@ export default function AccountMenu() {
           <DropdownMenuItem disabled>Loading profile…</DropdownMenuItem>
         )}
         <DropdownMenuItem asChild>
+          <Link to="/my-journeys">My journeys</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
           <Link to="/following">Following</Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>

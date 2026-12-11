@@ -8,6 +8,57 @@ export type Database = {
   };
   public: {
     Tables: {
+      journeys: {
+        Row: {
+          id: string;
+          author_id: string;
+          title: string;
+          slug: string;
+          description: string;
+          goal: string;
+          category: Database["public"]["Enums"]["post_category"];
+          status: string;
+          visibility: string;
+          start_date: string;
+          target_date: string | null;
+          completed_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          author_id: string;
+          title: string;
+          slug: string;
+          category: Database["public"]["Enums"]["post_category"];
+          description?: string;
+          goal?: string;
+          status?: string;
+          visibility?: string;
+          start_date?: string;
+          target_date?: string | null;
+          completed_at?: string | null;
+        };
+        Update: {
+          title?: string;
+          description?: string;
+          goal?: string;
+          category?: Database["public"]["Enums"]["post_category"];
+          status?: string;
+          visibility?: string;
+          start_date?: string;
+          target_date?: string | null;
+          completed_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "journeys_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       author_follows: {
         Row: { follower_id: string; following_id: string; created_at: string };
         Insert: { follower_id: string; following_id: string; created_at?: string };
