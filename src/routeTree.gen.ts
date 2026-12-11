@@ -89,6 +89,14 @@ const MyJourneysRoute = MyJourneysRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 
+import { Route as JourneySlugRouteImport } from './routes/journey.$slug'
+
+const JourneySlugRoute = JourneySlugRouteImport.update({
+  id: '/journey/$slug',
+  path: '/journey/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -172,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/following': typeof FollowingRoute
+  '/journey/$slug': typeof JourneySlugRoute
   '/my-journeys': typeof MyJourneysRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
@@ -197,6 +206,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/following': typeof FollowingRoute
+  '/journey/$slug': typeof JourneySlugRoute
   '/my-journeys': typeof MyJourneysRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
@@ -223,6 +233,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/following': typeof FollowingRoute
+  '/journey/$slug': typeof JourneySlugRoute
   '/my-journeys': typeof MyJourneysRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
@@ -250,6 +261,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/following'
+    | '/journey/$slug'
     | '/my-journeys'
     | '/admin'
     | '/auth'
@@ -275,6 +287,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/following'
+    | '/journey/$slug'
     | '/my-journeys'
     | '/admin'
     | '/auth'
@@ -300,6 +313,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/following'
+    | '/journey/$slug'
     | '/my-journeys'
     | '/admin'
     | '/auth'
@@ -326,6 +340,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   FollowingRoute: typeof FollowingRoute
+  JourneySlugRoute: typeof JourneySlugRoute
   MyJourneysRoute: typeof MyJourneysRoute
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
@@ -387,6 +402,13 @@ declare module '@tanstack/react-router' {
       path: '/following'
       fullPath: '/following'
       preLoaderRoute: typeof FollowingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/journey/$slug': {
+      id: '/journey/$slug'
+      path: '/journey/$slug'
+      fullPath: '/journey/$slug'
+      preLoaderRoute: typeof JourneySlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/my-journeys': {
@@ -518,6 +540,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   FollowingRoute: FollowingRoute,
+  JourneySlugRoute: JourneySlugRoute,
   MyJourneysRoute: MyJourneysRoute,
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,

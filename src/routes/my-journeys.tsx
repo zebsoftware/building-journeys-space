@@ -65,6 +65,7 @@ function JourneyManager({ userId }: { userId: string }) {
               <p className="mt-2 text-xs capitalize text-inksoft">{journey.status} · {journey.visibility}</p>
               <p className="mt-4 whitespace-pre-wrap break-words text-sm">{journey.goal || journey.description || "No goal added yet."}</p>
               <p className="mt-4 text-xs text-inksoft">Started {journey.start_date}{journey.target_date ? " · Target " + journey.target_date : ""}</p>
+              <Link to="/journey/$slug" params={{ slug: journey.slug }} className="mt-5 mr-3 inline-block rounded-full border border-line px-4 py-2 text-sm">View timeline</Link>
               <button type="button" disabled={editing !== null} onClick={() => setEditing(journey)} className="mt-5 rounded-full border border-line px-4 py-2 text-sm disabled:opacity-50">Edit journey</button>
             </article>
           ))}

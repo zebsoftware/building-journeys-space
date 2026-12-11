@@ -8,6 +8,18 @@ export type Database = {
   };
   public: {
     Tables: {
+      journey_milestones: {
+        Row: { id: string; journey_id: string; title: string; description: string; target_date: string | null; completed_at: string | null; position: number; created_at: string };
+        Insert: { journey_id: string; title: string; description?: string; target_date?: string | null; completed_at?: string | null; position?: number };
+        Update: { title?: string; description?: string; target_date?: string | null; completed_at?: string | null; position?: number };
+        Relationships: [{ foreignKeyName: "journey_milestones_journey_id_fkey"; columns: ["journey_id"]; isOneToOne: false; referencedRelation: "journeys"; referencedColumns: ["id"] }];
+      };
+      journey_follows: {
+        Row: { journey_id: string; follower_id: string; created_at: string };
+        Insert: { journey_id: string; follower_id: string };
+        Update: never;
+        Relationships: [{ foreignKeyName: "journey_follows_journey_id_fkey"; columns: ["journey_id"]; isOneToOne: false; referencedRelation: "journeys"; referencedColumns: ["id"] }];
+      };
       journeys: {
         Row: {
           id: string;
@@ -186,6 +198,9 @@ export type Database = {
       };
       posts: {
         Row: {
+          journey_id: string | null;
+          update_type: string | null;
+          journey_entry_date: string | null;
           author_id: string;
           category: Database["public"]["Enums"]["post_category"];
           comment_count: number;
@@ -207,6 +222,9 @@ export type Database = {
           views: number;
         };
         Insert: {
+          journey_id?: string | null;
+          update_type?: string | null;
+          journey_entry_date?: string | null;
           author_id: string;
           category: Database["public"]["Enums"]["post_category"];
           comment_count?: number;
@@ -228,6 +246,9 @@ export type Database = {
           views?: number;
         };
         Update: {
+          journey_id?: string | null;
+          update_type?: string | null;
+          journey_entry_date?: string | null;
           author_id?: string;
           category?: Database["public"]["Enums"]["post_category"];
           comment_count?: number;
