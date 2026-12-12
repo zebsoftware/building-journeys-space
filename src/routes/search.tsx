@@ -81,6 +81,7 @@ function SearchPage() {
           <div className="mt-5 flex flex-wrap gap-2">
             <button
               type="button"
+              aria-pressed={category === "all"}
               onClick={() => setCategory("all")}
               className={`rounded-full px-4 py-2 text-sm transition-colors ${
                 category === "all" ? "bg-ink text-background" : "text-inksoft hover:bg-muted"
@@ -92,6 +93,7 @@ function SearchPage() {
               <button
                 key={item.slug}
                 type="button"
+                aria-pressed={category === item.slug}
                 onClick={() => setCategory(item.slug)}
                 className={`rounded-full px-4 py-2 text-sm transition-colors ${
                   category === item.slug ? "bg-ink text-background" : "text-inksoft hover:bg-muted"
@@ -106,13 +108,17 @@ function SearchPage() {
 
       <Container className="py-12">
         {(isFetching && !data) || term !== debounced ? (
-          <p className="py-12 text-sm text-inksoft">Searching…</p>
+          <p role="status" className="py-12 text-sm text-inksoft">
+            Searching…
+          </p>
         ) : isError ? (
           <p role="alert" className="py-12 text-sm text-inksoft">
             Search could not load. Please retry.
           </p>
         ) : posts.length === 0 ? (
-          <p className="py-12 text-sm text-inksoft">No posts matched that search.</p>
+          <p role="status" className="py-12 text-sm text-inksoft">
+            No posts matched that search.
+          </p>
         ) : (
           <div className="grid gap-x-12 md:grid-cols-2">
             {posts.map((post) => (

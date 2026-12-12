@@ -62,6 +62,7 @@ export function CategoryPage({ slug }: { slug: CategorySlug }) {
             <button
               key={option.key}
               type="button"
+              aria-pressed={sort === option.key}
               onClick={() => setSort(option.key)}
               className={`rounded-full px-4 py-2 text-sm transition-colors ${
                 sort === option.key ? "bg-ink text-background" : "text-inksoft hover:bg-muted"
@@ -70,7 +71,9 @@ export function CategoryPage({ slug }: { slug: CategorySlug }) {
               {option.label}
             </button>
           ))}
-          <span className="ml-auto text-sm text-inksoft">{posts.length} shown</span>
+          <span role="status" className="ml-auto text-sm text-inksoft">
+            {posts.length} shown
+          </span>
         </div>
 
         {isLoading ? (

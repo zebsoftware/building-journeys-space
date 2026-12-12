@@ -50,13 +50,13 @@ export function Newsletter() {
           />
           <button
             disabled={busy || !consent}
-            className="rounded-xl bg-emberdeep px-6 py-3 text-white disabled:opacity-50"
+            className="rounded-xl bg-primary px-6 py-3 text-primary-foreground disabled:opacity-50"
             type="submit"
           >
             {busy ? "Subscribing…" : "Subscribe"}
           </button>
         </div>
-        <label className="mt-4 flex items-start gap-2 text-xs">
+        <label className="mt-4 flex min-h-6 items-start gap-2 text-sm">
           <input
             type="checkbox"
             required
