@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 import { Container, SiteLayout } from "@/components/site/SiteLayout";
 import { PostRowItem } from "@/components/site/PostCard";
-import { CATEGORIES, type CategorySlug } from "@/lib/categories";
+import { LAUNCH_CATEGORIES, LAUNCH_CATEGORY_SLUGS, type CategorySlug } from "@/lib/categories";
 import { fetchPosts, type PostSummary } from "@/lib/posts";
 
 export const Route = createFileRoute("/search")({
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/search")({
       { title: "Search — The Founder" },
       {
         name: "description",
-        content: "Search stories, journeys, ideas, creative work and lessons on The Founder.",
+        content: "Explore stories, learning, ideas and people on The Founder.",
       },
       { property: "og:title", content: "Search — The Founder" },
       { property: "og:description", content: "Find the writing you're looking for." },
@@ -49,7 +49,7 @@ function SearchPage() {
           limit: 30,
           offset: pageParam,
           search: debounced,
-          ...(category === "all" ? {} : { category }),
+          ...(category === "all" ? { categories: LAUNCH_CATEGORY_SLUGS } : { category }),
         }),
     });
 
@@ -81,9 +81,9 @@ function SearchPage() {
                 category === "all" ? "bg-ink text-background" : "text-inksoft hover:bg-muted"
               }`}
             >
-              Everything
+              All categories
             </button>
-            {CATEGORIES.map((item) => (
+            {LAUNCH_CATEGORIES.map((item) => (
               <button
                 key={item.slug}
                 type="button"

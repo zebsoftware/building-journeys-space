@@ -66,6 +66,7 @@ function applySort<T>(query: T, sort: Sort): T {
 
 export async function fetchPosts(options: {
   category?: CategorySlug;
+  categories?: readonly CategorySlug[];
   limit?: number;
   offset?: number;
   search?: string;
@@ -74,6 +75,7 @@ export async function fetchPosts(options: {
   let query = supabase.from("posts").select(POST_SUMMARY_SELECT).eq("status", "published");
 
   if (options.category) query = query.eq("category", options.category);
+  if (options.categories) query = query.in("category", [...options.categories]);
   if (options.search && options.search.trim()) {
     const term = options.search
       .trim()
