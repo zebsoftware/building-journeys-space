@@ -16,13 +16,14 @@ export function CategoryPage({ slug }: { slug: CategorySlug }) {
   const meta =
     LAUNCH_CATEGORIES.find((category) => category.slug === slug) ?? CATEGORY_BY_SLUG[slug];
   const [sort, setSort] = useState<Sort>("latest");
+  const [topic, setTopic] = useState("");
 
   const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery({
-      queryKey: ["posts", slug, sort],
+      queryKey: ["posts", slug, sort, topic],
       initialPageParam: 0,
       queryFn: ({ pageParam }) =>
-        fetchPosts({ category: slug, sort, limit: 30, offset: pageParam }),
+        fetchPosts({ category: slug, sort, search: topic, limit: 30, offset: pageParam }),
       getNextPageParam: (last, pages) => (last.length === 30 ? pages.length * 30 : undefined),
     });
 
@@ -38,13 +39,18 @@ export function CategoryPage({ slug }: { slug: CategorySlug }) {
           <h1 className="mt-4 font-display text-5xl tracking-tight">{meta.label}</h1>
           <p className="mt-4 max-w-[58ch] text-lg leading-relaxed text-inksoft">{meta.blurb}</p>
           <div className="mt-6 flex flex-wrap gap-2" aria-label="Suggested topics">
-            {meta.topics.map((topic) => (
-              <span
-                key={topic}
-                className="rounded-full border border-line px-3 py-1 text-xs text-inksoft"
+            {["", ...meta.topics].map((item) => (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={topic === item}
+                onClick={() => setTopic(item)}
+                className={`rounded-full border border-line px-3 py-1 text-xs transition-colors ${
+                  topic === item ? "bg-ink text-background" : "text-inksoft hover:bg-muted"
+                }`}
               >
-                {topic}
-              </span>
+                {item || "All topics"}
+              </button>
             ))}
           </div>
         </Container>
@@ -75,7 +81,9 @@ export function CategoryPage({ slug }: { slug: CategorySlug }) {
           </p>
         ) : posts.length === 0 ? (
           <p className="py-16 text-center text-sm text-inksoft">
-            Nothing here yet — this could be your story.
+            {topic
+              ? "No articles match this topic yet."
+              : "Nothing here yet — this could be your story."}
           </p>
         ) : slug === "creativity" ? (
           <div className="columns-1 gap-6 sm:columns-2 lg:columns-3">
