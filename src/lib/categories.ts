@@ -161,6 +161,7 @@ export function categoryLabel(slug: string): string {
 export const LAUNCH_CATEGORY_SLUGS = ["stories", "learning", "ideas", "people"] as const;
 export const LAUNCH_CATEGORIES = LAUNCH_CATEGORY_SLUGS.map((slug, index) => ({
   ...CATEGORY_BY_SLUG[slug],
+  slug,
   index: String(index + 1).padStart(2, "0"),
   shortLabel:
     slug === "stories"
