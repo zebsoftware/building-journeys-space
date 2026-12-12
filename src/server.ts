@@ -86,6 +86,14 @@ export default {
   async fetch(request: Request) {
     try {
       const { pathname, hostname } = new URL(request.url);
+      if (pathname === "/api/newsletter/admin") {
+        const { serveNewsletterAdmin } = await import("./lib/newsletter-admin.server");
+        return await serveNewsletterAdmin(request);
+      }
+      if (pathname === "/api/newsletter/webhook") {
+        const { serveNewsletterWebhook } = await import("./lib/newsletter-webhook.server");
+        return await serveNewsletterWebhook(request);
+      }
       if (pathname.startsWith("/api/newsletter/")) {
         const { serveNewsletter } = await import("./lib/newsletter.server");
         return await serveNewsletter(request);
