@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { EditorialAnalytics } from "@/components/site/EditorialAnalytics";
 import { EditorialAdmin } from "@/components/site/EditorialAdmin";
 import { Container, SiteLayout } from "@/components/site/SiteLayout";
 import { useAuth } from "@/hooks/useAuth";
@@ -230,6 +231,7 @@ function AdminPage() {
           </p>
         )}
         <EditorialAdmin posts={posts} />
+        <EditorialAnalytics userId={user.id} />
         <h2 className="mt-14 border-b border-line pb-4 font-display text-2xl">
           Newsletter subscribers
         </h2>
