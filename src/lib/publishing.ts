@@ -38,7 +38,10 @@ export function validateDraft(draft: PostDraft, publish: boolean): string | null
   const seriesTitle = draft.seriesTitle?.trim() ?? "";
   const seriesPart = draft.seriesPart ?? "";
   if (Boolean(seriesTitle) !== Boolean(seriesPart)) return "Enter both series title and part.";
-  if (seriesPart && (!/^\d+$/.test(seriesPart) || Number(seriesPart) < 1 || Number(seriesPart) > 1000))
+  if (
+    seriesPart &&
+    (!/^\d+$/.test(seriesPart) || Number(seriesPart) < 1 || Number(seriesPart) > 1000)
+  )
     return "Series part must be between 1 and 1000.";
   const text = draft.content
     .replace(/<[^>]*>/g, "")

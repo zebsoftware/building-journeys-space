@@ -23,7 +23,10 @@ export function ArticleSeries({ post }: { post: PostRow }) {
   const previous = position > 0 ? data?.[position - 1] : undefined;
   const next = position >= 0 ? data?.[position + 1] : undefined;
   return (
-    <section aria-label="Article series" className="mt-10 rounded-xl border border-line bg-card p-5">
+    <section
+      aria-label="Article series"
+      className="mt-10 rounded-xl border border-line bg-card p-5"
+    >
       <p className="text-xs uppercase tracking-widest text-ember">Article series</p>
       <h2 className="mt-2 font-display text-2xl">{post.series_title}</h2>
       <p className="mt-2 text-sm text-inksoft">Part {post.series_part}</p>
@@ -45,7 +48,11 @@ export function ArticleSeries({ post }: { post: PostRow }) {
       </ol>
       <nav aria-label="Series navigation" className="mt-4 flex flex-wrap justify-between gap-3">
         {previous && (
-          <Link to="/post/$slug" params={{ slug: previous.slug }} className="underline-link text-sm">
+          <Link
+            to="/post/$slug"
+            params={{ slug: previous.slug }}
+            className="underline-link text-sm"
+          >
             ← Previous part
           </Link>
         )}
