@@ -82,7 +82,12 @@ export function NewsletterComposer() {
         >
           Create Resend draft
         </button>
-        <a href="https://resend.com/broadcasts" target="_blank" rel="noopener noreferrer" className="self-center text-sm underline-link">
+        <a
+          href="https://resend.com/broadcasts"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="self-center text-sm underline-link"
+        >
           Review campaigns
         </a>
       </div>

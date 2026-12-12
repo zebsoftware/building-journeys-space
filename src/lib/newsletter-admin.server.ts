@@ -56,7 +56,9 @@ export async function serveNewsletterAdmin(request: Request) {
       signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) return reply("Resend rejected the request. Check API permissions.", 502);
-    return reply(test ? "Test email accepted by Resend." : "Draft created in Resend. Review before sending.");
+    return reply(
+      test ? "Test email accepted by Resend." : "Draft created in Resend. Review before sending.",
+    );
   } catch {
     return reply("Campaign request failed.", 503);
   }
