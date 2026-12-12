@@ -11,7 +11,9 @@ async function fetchPublicRows<T>(
   try {
     const url = new URL(`/rest/v1/${table}`, base);
     // Never use a visitor token or service-role key, and only query published posts.
-    url.search = new URLSearchParams(table === "posts" ? { ...params, status: "eq.published" } : params).toString();
+    url.search = new URLSearchParams(
+      table === "posts" ? { ...params, status: "eq.published" } : params,
+    ).toString();
     const headers: Record<string, string> = { apikey: key };
     if (key.startsWith("eyJ")) {
       const payload = JSON.parse(

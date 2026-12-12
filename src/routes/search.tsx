@@ -35,7 +35,8 @@ function SearchPage() {
     return () => window.clearTimeout(timer);
   }, [term]);
   const [selectedCategory, setCategory] = useState<CategorySlug | "all">("all");
-  const category = selectedCategory !== "all" && slugs.includes(selectedCategory) ? selectedCategory : "all";
+  const category =
+    selectedCategory !== "all" && slugs.includes(selectedCategory) ? selectedCategory : "all";
 
   const { data, isFetching, isError, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery<

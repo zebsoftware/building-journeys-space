@@ -274,33 +274,52 @@ function PostPage() {
                 <Bookmark className={`size-3.5 ${engagement?.bookmarked ? "fill-current" : ""}`} />
               </button>
               {published && (
-              <button
-                type="button"
-                aria-label="Copy link"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(canonical);
-                    toast.success("Link copied");
-                  } catch {
-                    toast.error("Could not copy the link.");
-                  }
-                }}
-                className="grid size-9 place-items-center rounded-full border border-line transition-colors hover:bg-muted"
-              >
-                <Link2 className="size-3.5" />
-              </button>
+                <button
+                  type="button"
+                  aria-label="Copy link"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(canonical);
+                      toast.success("Link copied");
+                    } catch {
+                      toast.error("Could not copy the link.");
+                    }
+                  }}
+                  className="grid size-9 place-items-center rounded-full border border-line transition-colors hover:bg-muted"
+                >
+                  <Link2 className="size-3.5" />
+                </button>
               )}
               {published && (
                 <>
-                  <a href={`https://wa.me/?text=${encodeURIComponent(`${post.title} — ${canonical}`)}`} target="_blank" rel="noopener noreferrer" className="rounded-full border border-line px-3 py-2 text-xs hover:bg-muted">WhatsApp</a>
-                  <button type="button" aria-label="Share article" className="grid size-9 place-items-center rounded-full border border-line hover:bg-muted" onClick={async () => {
-                    try {
-                      if (navigator.share) await navigator.share({ title: post.title, url: canonical });
-                      else { await navigator.clipboard.writeText(canonical); toast.success("Link copied"); }
-                    } catch (error) {
-                      if (!(error instanceof Error && error.name === "AbortError")) toast.error("Could not share article.");
-                    }
-                  }}><Share2 className="size-3.5" /></button>
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(`${post.title} — ${canonical}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full border border-line px-3 py-2 text-xs hover:bg-muted"
+                  >
+                    WhatsApp
+                  </a>
+                  <button
+                    type="button"
+                    aria-label="Share article"
+                    className="grid size-9 place-items-center rounded-full border border-line hover:bg-muted"
+                    onClick={async () => {
+                      try {
+                        if (navigator.share)
+                          await navigator.share({ title: post.title, url: canonical });
+                        else {
+                          await navigator.clipboard.writeText(canonical);
+                          toast.success("Link copied");
+                        }
+                      } catch (error) {
+                        if (!(error instanceof Error && error.name === "AbortError"))
+                          toast.error("Could not share article.");
+                      }
+                    }}
+                  >
+                    <Share2 className="size-3.5" />
+                  </button>
                 </>
               )}
             </div>

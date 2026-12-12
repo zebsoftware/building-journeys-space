@@ -102,24 +102,24 @@ function Index() {
         </Container>
       )}
       {editorial.show_community && (
-      <section className="bg-card">
-        <Container className="py-16">
-          <div className="rounded-2xl bg-inverse p-8 text-inverse-foreground sm:p-12">
-            <p className="text-xs uppercase tracking-widest">A community for curious minds</p>
-            <h2 className="mt-3 font-display text-4xl">Your perspective belongs here.</h2>
-            <p className="mt-4 max-w-xl leading-relaxed">
-              You don't need to be a company founder, an expert or a famous writer. Share what
-              you've experienced, what you've learned, or what makes you curious.
-            </p>
-            <Link
-              to="/write"
-              className="mt-6 inline-block rounded-full bg-background px-6 py-3 text-sm text-foreground"
-            >
-              Share your story
-            </Link>
-          </div>
-        </Container>
-      </section>
+        <section className="bg-card">
+          <Container className="py-16">
+            <div className="rounded-2xl bg-inverse p-8 text-inverse-foreground sm:p-12">
+              <p className="text-xs uppercase tracking-widest">A community for curious minds</p>
+              <h2 className="mt-3 font-display text-4xl">Your perspective belongs here.</h2>
+              <p className="mt-4 max-w-xl leading-relaxed">
+                You don't need to be a company founder, an expert or a famous writer. Share what
+                you've experienced, what you've learned, or what makes you curious.
+              </p>
+              <Link
+                to="/write"
+                className="mt-6 inline-block rounded-full bg-background px-6 py-3 text-sm text-foreground"
+              >
+                Share your story
+              </Link>
+            </div>
+          </Container>
+        </section>
       )}
     </SiteLayout>
   );

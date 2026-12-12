@@ -23,7 +23,14 @@ export function ReadingProgress({ slug }: { slug: string }) {
   }, [slug]);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-16 z-50 h-0.5" role="progressbar" aria-label="Article reading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+    <div
+      className="pointer-events-none fixed inset-x-0 top-16 z-50 h-0.5"
+      role="progressbar"
+      aria-label="Article reading progress"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={progress}
+    >
       <div className="h-full bg-ember" style={{ width: `${progress}%` }} />
     </div>
   );

@@ -29,7 +29,9 @@ export const loadPublicHome = createServerFn({ method: "GET" }).handler(async ()
   const [latest, featured, entries] = await Promise.all([
     list(9),
     settings.featured_post_id ? list(1, undefined, settings.featured_post_id) : Promise.resolve([]),
-    Promise.all(settings.active_categories.map(async (slug) => [slug, await list(4, slug)] as const)),
+    Promise.all(
+      settings.active_categories.map(async (slug) => [slug, await list(4, slug)] as const),
+    ),
   ]);
   return {
     settings,

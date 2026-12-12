@@ -27,7 +27,10 @@ const SOCIALS = [
 
 export function Footer() {
   const categories = useEditorialCategories();
-  const quickLinks = [{ label: "Home", to: "/" as const }, ...categories.map((category) => ({ label: category.shortLabel, to: category.path }))];
+  const quickLinks = [
+    { label: "Home", to: "/" as const },
+    ...categories.map((category) => ({ label: category.shortLabel, to: category.path })),
+  ];
   return (
     <footer className="border-t border-line bg-background">
       <div className="mx-auto max-w-[1200px] px-6">

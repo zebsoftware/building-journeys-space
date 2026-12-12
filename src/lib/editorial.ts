@@ -21,7 +21,11 @@ export function editorialCategories(slugs: readonly CategorySlug[]) {
     ...CATEGORY_BY_SLUG[slug],
     index: String(index + 1).padStart(2, "0"),
     shortLabel:
-      slug === "stories" ? "Stories" : slug === "learning" ? "Learning" : CATEGORY_BY_SLUG[slug].shortLabel,
+      slug === "stories"
+        ? "Stories"
+        : slug === "learning"
+          ? "Learning"
+          : CATEGORY_BY_SLUG[slug].shortLabel,
   }));
 }
 
