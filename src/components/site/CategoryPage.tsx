@@ -13,7 +13,8 @@ const SORTS: { key: Sort; label: string }[] = [
 ];
 
 export function CategoryPage({ slug }: { slug: CategorySlug }) {
-  const meta = LAUNCH_CATEGORIES.find((category) => category.slug === slug) ?? CATEGORY_BY_SLUG[slug];
+  const meta =
+    LAUNCH_CATEGORIES.find((category) => category.slug === slug) ?? CATEGORY_BY_SLUG[slug];
   const [sort, setSort] = useState<Sort>("latest");
 
   const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage } =

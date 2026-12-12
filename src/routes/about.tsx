@@ -29,7 +29,8 @@ function AboutPage() {
             and what they are becoming.
           </p>
           <p>
-            Read across life and stories, learning and growth, ideas and perspectives, and people and legacies. Discover perspectives beyond your own, or put yours into words.
+            Read across life and stories, learning and growth, ideas and perspectives, and people
+            and legacies. Discover perspectives beyond your own, or put yours into words.
           </p>
         </div>
       </div>

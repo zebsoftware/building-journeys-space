@@ -15,9 +15,16 @@ export const Route = createFileRoute("/")({
     ],
     meta: [
       { title: "The Founder — Everyone has a story worth sharing" },
-      { name: "description", content: "Discover meaningful stories, educational insights, fresh perspectives and remarkable people." },
+      {
+        name: "description",
+        content:
+          "Discover meaningful stories, educational insights, fresh perspectives and remarkable people.",
+      },
       { property: "og:title", content: "The Founder — Everyone has a story worth sharing" },
-      { property: "og:description", content: "Stories, knowledge and perspectives for curious minds." },
+      {
+        property: "og:description",
+        content: "Stories, knowledge and perspectives for curious minds.",
+      },
     ],
   }),
   loader: () => ({ feed: loadPublicHome() }),
@@ -35,16 +42,37 @@ function Index() {
             Everyone has a <span className="italic text-ember">story worth sharing.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-inksoft">
-            Discover real experiences, explore new ideas, learn something meaningful and see the world through different perspectives.
+            Discover real experiences, explore new ideas, learn something meaningful and see the
+            world through different perspectives.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/search" className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm text-background">Start exploring <ArrowRight className="size-4" /></Link>
-            <Link to="/write" className="rounded-full border border-line px-6 py-3 text-sm hover:bg-muted">Share your story</Link>
+            <Link
+              to="/search"
+              className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm text-background"
+            >
+              Start exploring <ArrowRight className="size-4" />
+            </Link>
+            <Link
+              to="/write"
+              className="rounded-full border border-line px-6 py-3 text-sm hover:bg-muted"
+            >
+              Share your story
+            </Link>
           </div>
-          <p className="mt-8 text-xs uppercase tracking-[0.2em] text-inksoft">Read. Discover. Question. Grow.</p>
+          <p className="mt-8 text-xs uppercase tracking-[0.2em] text-inksoft">
+            Read. Discover. Question. Grow.
+          </p>
         </Container>
       </section>
-      <Suspense fallback={<Container className="py-10"><p role="status" className="text-sm text-inksoft">Loading articles…</p></Container>}>
+      <Suspense
+        fallback={
+          <Container className="py-10">
+            <p role="status" className="text-sm text-inksoft">
+              Loading articles…
+            </p>
+          </Container>
+        }
+      >
         <Await promise={feed}>{(posts) => <HomeFeed posts={posts} />}</Await>
       </Suspense>
       <section className="border-b border-line bg-card">
@@ -52,7 +80,11 @@ function Index() {
           <SectionHeading eyebrow="Follow your curiosity" title="Explore by topic" />
           <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
             {LAUNCH_CATEGORIES.map((category) => (
-              <Link key={category.slug} to={category.path} className="group bg-background p-6 transition-colors hover:bg-card">
+              <Link
+                key={category.slug}
+                to={category.path}
+                className="group bg-background p-6 transition-colors hover:bg-card"
+              >
                 <p className="font-display text-xs text-ember">{category.index}</p>
                 <h3 className="mt-3 font-display text-xl">{category.label}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-inksoft">{category.blurb}</p>
@@ -66,8 +98,16 @@ function Index() {
           <div className="rounded-2xl bg-inverse p-8 text-inverse-foreground sm:p-12">
             <p className="text-xs uppercase tracking-widest">A community for curious minds</p>
             <h2 className="mt-3 font-display text-4xl">Your perspective belongs here.</h2>
-            <p className="mt-4 max-w-xl leading-relaxed">You don't need to be a company founder, an expert or a famous writer. Share what you've experienced, what you've learned, or what makes you curious.</p>
-            <Link to="/write" className="mt-6 inline-block rounded-full bg-background px-6 py-3 text-sm text-foreground">Share your story</Link>
+            <p className="mt-4 max-w-xl leading-relaxed">
+              You don't need to be a company founder, an expert or a famous writer. Share what
+              you've experienced, what you've learned, or what makes you curious.
+            </p>
+            <Link
+              to="/write"
+              className="mt-6 inline-block rounded-full bg-background px-6 py-3 text-sm text-foreground"
+            >
+              Share your story
+            </Link>
           </div>
         </Container>
       </section>
@@ -82,14 +122,30 @@ function HomeFeed({ posts }: { posts: Awaited<ReturnType<typeof loadPublicHome>>
       {latest.length > 0 ? (
         <section className="border-b border-line">
           <Container className="py-12">
-            <SectionHeading eyebrow="Fresh perspectives" title="Latest articles" action={<Link to="/search" className="underline-link text-sm text-inksoft">Explore all</Link>} />
+            <SectionHeading
+              eyebrow="Fresh perspectives"
+              title="Latest articles"
+              action={
+                <Link to="/search" className="underline-link text-sm text-inksoft">
+                  Explore all
+                </Link>
+              }
+            />
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {latest.map((post) => <PostCard key={post.id} post={post} />)}
+              {latest.map((post) => (
+                <PostCard key={post.id} post={post} />
+              ))}
             </div>
           </Container>
         </section>
       ) : (
-        <Container className="py-10"><p className="text-center text-sm text-inksoft">{posts.latest === null ? "Articles are temporarily unavailable." : "New stories are coming. Be part of the beginning."}</p></Container>
+        <Container className="py-10">
+          <p className="text-center text-sm text-inksoft">
+            {posts.latest === null
+              ? "Articles are temporarily unavailable."
+              : "New stories are coming. Be part of the beginning."}
+          </p>
+        </Container>
       )}
       {LAUNCH_CATEGORIES.map((category) => {
         const entries = posts[category.slug];
@@ -97,8 +153,20 @@ function HomeFeed({ posts }: { posts: Awaited<ReturnType<typeof loadPublicHome>>
         return (
           <section key={category.slug} className="border-b border-line">
             <Container className="py-12">
-              <SectionHeading eyebrow={category.tagline} title={category.label} action={<Link to={category.path} className="underline-link text-sm text-inksoft">Browse all</Link>} />
-              <div className="grid gap-x-10 md:grid-cols-2">{entries.map((post) => <PostRowItem key={post.id} post={post} />)}</div>
+              <SectionHeading
+                eyebrow={category.tagline}
+                title={category.label}
+                action={
+                  <Link to={category.path} className="underline-link text-sm text-inksoft">
+                    Browse all
+                  </Link>
+                }
+              />
+              <div className="grid gap-x-10 md:grid-cols-2">
+                {entries.map((post) => (
+                  <PostRowItem key={post.id} post={post} />
+                ))}
+              </div>
             </Container>
           </section>
         );

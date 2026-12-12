@@ -21,7 +21,11 @@ export const loadPublicHome = createServerFn({ method: "GET" }).handler(async ()
   }
 
   const [latest, stories, learning, ideas, people] = await Promise.all([
-    list(9), list(4, "stories"), list(4, "learning"), list(4, "ideas"), list(4, "people"),
+    list(9),
+    list(4, "stories"),
+    list(4, "learning"),
+    list(4, "ideas"),
+    list(4, "people"),
   ]);
   return { latest, stories, learning, ideas, people };
 });
