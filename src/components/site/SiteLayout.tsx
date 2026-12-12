@@ -13,7 +13,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <Header />
-      <main id="main-content" className="flex-1">
+      <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 scroll-mt-20">
         {children}
       </main>
       <Footer />
