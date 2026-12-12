@@ -4,11 +4,8 @@ const origin = "https://thefounderblogs.com";
 const publicPaths = [
   "/",
   "/stories",
-  "/journeys",
   "/ideas",
-  "/creativity",
   "/learning",
-  "/business",
   "/people",
   "/about",
   "/contact",

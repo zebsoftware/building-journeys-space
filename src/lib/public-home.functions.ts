@@ -13,21 +13,15 @@ export const loadPublicHome = createServerFn({ method: "GET" }).handler(async ()
         select: POST_SUMMARY_SELECT,
         order: "published_at.desc.nullslast",
         limit: String(limit),
-        ...(category ? { category: `eq.${category}` } : {}),
+        category: category ? `eq.${category}` : "in.(stories,learning,ideas,people)",
       },
       deadline,
     );
     return rows?.filter((post) => post.status === "published") ?? null;
   }
 
-  const [latest, journeys, ideas, creativity, learning, business, people] = await Promise.all([
-    list(4),
-    list(3, "journeys"),
-    list(4, "ideas"),
-    list(6, "creativity"),
-    list(4, "learning"),
-    list(4, "business"),
-    list(4, "people"),
+  const [latest, stories, learning, ideas, people] = await Promise.all([
+    list(9), list(4, "stories"), list(4, "learning"), list(4, "ideas"), list(4, "people"),
   ]);
-  return { latest, journeys, ideas, creativity, learning, business, people };
+  return { latest, stories, learning, ideas, people };
 });

@@ -21,10 +21,10 @@ const PerformanceVitals = lazy(() => import("@/components/site/PerformanceVitals
 
 const SITE_URL = "https://thefounderblogs.com";
 const SITE_NAME = "The Founder";
-const SITE_TITLE = "The Founder — Everyone is creating something";
+const SITE_TITLE = "The Founder — Everyone has a story worth sharing";
 
 const SITE_DESCRIPTION =
-  "A community of writers sharing stories, journeys, ideas, creativity and lessons from the middle of the work.";
+  "Discover meaningful stories, educational insights, fresh perspectives and remarkable people.";
 
 const websiteStructuredData = JSON.stringify({
   "@context": "https://schema.org",
@@ -154,7 +154,7 @@ export const Route = createRootRouteWithContext<{
       },
       {
         property: "og:description",
-        content: "Stories, journeys, ideas, creativity and growth from people creating in public.",
+        content: "Stories, knowledge and perspectives for curious minds.",
       },
       {
         property: "og:type",

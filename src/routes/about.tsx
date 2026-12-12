@@ -5,7 +5,7 @@ export const Route = createFileRoute("/about")({
   head: () =>
     informationHead(
       "About",
-      "A home for honest stories, creative work and the process of becoming.",
+      "An independent publication and community for curious minds.",
       "/about",
     ),
   component: AboutPage,
@@ -15,7 +15,7 @@ function AboutPage() {
   return (
     <InformationPage
       eyebrow="Our story"
-      title="Everyone is creating something."
+      title="Everyone has a story worth sharing."
       description="The Founder is an independent writing community for people who are learning, making, questioning and finding their way. You don't need to be a company founder to belong here."
     >
       <div className="grid gap-10 md:grid-cols-[1fr_1.3fr]">
@@ -29,8 +29,7 @@ function AboutPage() {
             and what they are becoming.
           </p>
           <p>
-            Read across life and stories, learning, creativity, ideas, journeys, business and
-            people. Discover perspectives beyond your own, or put yours into words.
+            Read across life and stories, learning and growth, ideas and perspectives, and people and legacies. Discover perspectives beyond your own, or put yours into words.
           </p>
         </div>
       </div>

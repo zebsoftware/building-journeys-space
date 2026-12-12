@@ -156,3 +156,7 @@ export const CATEGORY_BY_SLUG = Object.fromEntries(
 export function categoryLabel(slug: string): string {
   return CATEGORY_BY_SLUG[slug as CategorySlug]?.label ?? slug;
 }
+
+/** Launch navigation only. All legacy category identifiers and URLs remain supported. */
+export const LAUNCH_CATEGORY_SLUGS = ["stories", "learning", "ideas", "people"] as const;
+export const LAUNCH_CATEGORIES = LAUNCH_CATEGORY_SLUGS.map((slug, index) => ({ ...CATEGORY_BY_SLUG[slug], index: String(index + 1).padStart(2, "0"), shortLabel: slug === "stories" ? "Stories" : slug === "learning" ? "Learning" : CATEGORY_BY_SLUG[slug].shortLabel }));
