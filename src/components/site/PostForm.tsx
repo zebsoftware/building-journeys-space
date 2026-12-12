@@ -431,7 +431,7 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
               />
 
               <p className="mt-2 text-xs text-inksoft">
-                Choose an image up to 5 MB. The original is kept.
+                Choose an image up to 5 MB. Compatible images are optimized before upload.
               </p>
 
               {(previewUrl || draft.coverImage) && (

@@ -41,7 +41,7 @@ export function useEditorialSettings() {
       if (error) throw error;
       return data;
     },
-    staleTime: 30_000,
+    staleTime: 120_000,
   });
 }
 
