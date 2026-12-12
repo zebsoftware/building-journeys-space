@@ -108,13 +108,17 @@ function SearchPage() {
 
       <Container className="py-12">
         {(isFetching && !data) || term !== debounced ? (
-          <p role="status" className="py-12 text-sm text-inksoft">Searching…</p>
+          <p role="status" className="py-12 text-sm text-inksoft">
+            Searching…
+          </p>
         ) : isError ? (
           <p role="alert" className="py-12 text-sm text-inksoft">
             Search could not load. Please retry.
           </p>
         ) : posts.length === 0 ? (
-          <p role="status" className="py-12 text-sm text-inksoft">No posts matched that search.</p>
+          <p role="status" className="py-12 text-sm text-inksoft">
+            No posts matched that search.
+          </p>
         ) : (
           <div className="grid gap-x-12 md:grid-cols-2">
             {posts.map((post) => (

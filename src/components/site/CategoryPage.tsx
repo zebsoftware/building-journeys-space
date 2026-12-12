@@ -71,7 +71,9 @@ export function CategoryPage({ slug }: { slug: CategorySlug }) {
               {option.label}
             </button>
           ))}
-          <span role="status" className="ml-auto text-sm text-inksoft">{posts.length} shown</span>
+          <span role="status" className="ml-auto text-sm text-inksoft">
+            {posts.length} shown
+          </span>
         </div>
 
         {isLoading ? (
