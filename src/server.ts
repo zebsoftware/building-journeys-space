@@ -86,6 +86,10 @@ export default {
   async fetch(request: Request) {
     try {
       const { pathname, hostname } = new URL(request.url);
+      if (pathname.startsWith("/api/newsletter/")) {
+        const { serveNewsletter } = await import("./lib/newsletter.server");
+        return await serveNewsletter(request);
+      }
       if (pathname === "/sitemap.xml") return await serveSitemap(request);
 
       const handler = await getServerEntry();

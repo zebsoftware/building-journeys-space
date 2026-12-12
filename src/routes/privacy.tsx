@@ -71,6 +71,13 @@ function PrivacyPage() {
           processing of personal information.
         </p>
       </PolicySection>
+      <PolicySection title="Newsletter subscriptions">
+        <p>
+          If you opt in, we store your email address, consent time and subscription status.
+          Resend processes confirmation messages and newsletter delivery. You may unsubscribe
+          using the link in a newsletter or contact us to request removal.
+        </p>
+      </PolicySection>
       <PolicySection title="7. Questions and changes">
         <p>
           See our{" "}
