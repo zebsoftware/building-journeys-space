@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { newsletterConfirmationEmail } from "./newsletter-email";
+import { newsletterPage } from "./newsletter-page";
 
 const hash = (token: string) => createHash("sha256").update(token).digest("hex");
 const headers = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" };
@@ -21,32 +22,32 @@ async function resend(path: string, body: unknown) {
 
 export async function serveNewsletter(request: Request): Promise<Response> {
   const url = new URL(request.url);
+  const confirmation = url.pathname === "/api/newsletter/confirm";
+  const reply = (message: string, status = 200) =>
+    confirmation ? newsletterPage(status === 400 ? "expired" : "error", status) : json(message, status);
   const site = process.env["NEWSLETTER_SITE_URL"];
   const sender = process.env["NEWSLETTER_FROM_EMAIL"];
   const segment = process.env["RESEND_NEWSLETTER_SEGMENT_ID"];
   if (!site || !sender || !segment || !process.env["RESEND_NEWSLETTER_API_KEY"]) {
-    return json("Newsletter is temporarily unavailable.", 503);
+    return reply("Newsletter is temporarily unavailable.", 503);
   }
-  if (request.method === "GET" && url.pathname === "/api/newsletter/confirm") {
+  if (request.method === "GET" && confirmation) {
     const token = url.searchParams.get("token") ?? "";
-    if (!/^[a-f0-9]{64}$/.test(token)) return json("Invalid confirmation link.", 400);
-    return new Response(
-      `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Confirm newsletter</title><h1>Confirm The Founder Weekly</h1><p>Click below to confirm your subscription.</p><form method="post"><input type="hidden" name="token" value="${token}"><button>Confirm subscription</button></form></html>`,
-      {
-        headers: {
-          ...headers,
-          "Content-Type": "text/html; charset=utf-8",
-          "Content-Security-Policy":
-            "default-src 'none'; form-action 'self'; frame-ancestors 'none'",
-        },
-      },
-    );
+    if (!/^[a-f0-9]{64}$/.test(token)) return newsletterPage("expired", 400);
+    return newsletterPage("confirm", 200, token);
   }
-  if (request.method !== "POST") return json("Method not allowed.", 405);
-  if (request.headers.get("origin") !== url.origin) return json("Invalid origin.", 403);
+  if (request.method === "GET") return Response.redirect(new URL("/", url), 303);
+  if (request.method !== "POST") return reply("Method not allowed.", 405);
+  // Confirmation is protected by a high-entropy, expiring bearer token and an explicit POST.
+  // Email in-app browsers may send an opaque or missing Origin after a no-referrer navigation.
+  const origin = request.headers.get("origin");
+  const configuredOrigin = new URL(site).origin;
+  const trustedOrigin = origin === url.origin || origin === configuredOrigin;
+  const opaqueConfirmation = confirmation && (origin === null || origin === "null");
+  if (!trustedOrigin && !opaqueConfirmation) return reply("Invalid origin.", 403);
   try {
     const body = await request.text();
-    if (body.length > 2048) return json("Invalid request.", 400);
+    if (body.length > 2048) return reply("Invalid request.", 400);
     const data = (
       url.pathname === "/api/newsletter/confirm"
         ? { token: new URLSearchParams(body).get("token") }
@@ -94,7 +95,7 @@ export async function serveNewsletter(request: Request): Promise<Response> {
     }
     if (url.pathname === "/api/newsletter/confirm") {
       const token = typeof data.token === "string" ? data.token : "";
-      if (!/^[a-f0-9]{64}$/.test(token)) return json("Invalid confirmation link.", 400);
+      if (!/^[a-f0-9]{64}$/.test(token)) return newsletterPage("expired", 400);
       const { data: row, error } = await supabaseAdmin
         .from("newsletter_subscribers")
         .select("email,status,requested_at,synced_at")
@@ -106,9 +107,9 @@ export async function serveNewsletter(request: Request): Promise<Response> {
         row.status === "unsubscribed" ||
         Date.now() - Date.parse(row.requested_at) > 86400000
       ) {
-        return json("Confirmation link expired or invalid.", 400);
+        return newsletterPage("expired", 400);
       }
-      if (row.synced_at) return json("Your subscription is confirmed.");
+      if (row.synced_at) return newsletterPage("success");
       await resend("/contacts", { email: row.email, segments: [{ id: segment }] });
       const now = new Date().toISOString();
       const { error: updateError } = await supabaseAdmin
@@ -116,10 +117,10 @@ export async function serveNewsletter(request: Request): Promise<Response> {
         .update({ status: "confirmed", confirmed_at: now, synced_at: now })
         .eq("token_hash", hash(token));
       if (updateError) throw updateError;
-      return json("Your subscription is confirmed.");
+      return newsletterPage("success");
     }
     return json("Not found.", 404);
   } catch {
-    return json("Newsletter request could not be completed. Please try again later.", 503);
+    return reply("Newsletter request could not be completed. Please try again later.", 503);
   }
 }
