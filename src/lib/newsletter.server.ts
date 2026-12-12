@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { newsletterConfirmationEmail } from "./newsletter-email";
 
 const hash = (token: string) => createHash("sha256").update(token).digest("hex");
 const headers = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" };
@@ -87,8 +88,7 @@ export async function serveNewsletter(request: Request): Promise<Response> {
       await resend("/emails", {
         from: sender,
         to: [email],
-        subject: "Confirm your subscription to The Founder Weekly",
-        text: `Confirm your subscription: ${link.href}\nIf you did not request this, ignore this email.`,
+        ...newsletterConfirmationEmail(link),
       });
       return json(generic);
     }
