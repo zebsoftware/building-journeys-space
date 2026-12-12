@@ -81,7 +81,9 @@ export function CategoryPage({ slug }: { slug: CategorySlug }) {
           </p>
         ) : posts.length === 0 ? (
           <p className="py-16 text-center text-sm text-inksoft">
-            {topic ? "No articles match this topic yet." : "Nothing here yet — this could be your story."}
+            {topic
+              ? "No articles match this topic yet."
+              : "Nothing here yet — this could be your story."}
           </p>
         ) : slug === "creativity" ? (
           <div className="columns-1 gap-6 sm:columns-2 lg:columns-3">

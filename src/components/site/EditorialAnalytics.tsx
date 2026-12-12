@@ -44,10 +44,13 @@ export function EditorialAnalytics({ userId }: { userId: string }) {
     <section className="mt-12 rounded-2xl border border-line bg-card p-6">
       <h2 className="font-display text-2xl">Editorial analytics</h2>
       <p className="mt-2 text-sm text-inksoft">
-        Lifetime article views and database subscription statuses, not unique readers or delivery metrics.
+        Lifetime article views and database subscription statuses, not unique readers or delivery
+        metrics.
       </p>
       {isError ? (
-        <p role="alert" className="mt-4 text-sm text-destructive">Analytics could not load.</p>
+        <p role="alert" className="mt-4 text-sm text-destructive">
+          Analytics could not load.
+        </p>
       ) : !data ? (
         <p className="mt-4 text-sm text-inksoft">Loading analytics…</p>
       ) : (
@@ -78,7 +81,9 @@ export function EditorialAnalytics({ userId }: { userId: string }) {
               </li>
             ))}
           </ul>
-          {!data.top.length && <p className="mt-3 text-sm text-inksoft">No published articles yet.</p>}
+          {!data.top.length && (
+            <p className="mt-3 text-sm text-inksoft">No published articles yet.</p>
+          )}
         </>
       )}
     </section>
