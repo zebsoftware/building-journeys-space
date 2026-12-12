@@ -26,6 +26,8 @@ export type PostRow = {
   status: "draft" | "published";
   reflection_prompt: string | null;
   day_number: number | null;
+  series_title?: string | null;
+  series_part?: number | null;
   read_minutes: number;
   views: number;
   like_count: number;

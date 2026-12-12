@@ -11,6 +11,8 @@ export const draftSchema = z.object({
   coverImage: z.string().max(2048),
   reflectionPrompt: z.string().max(500),
   dayNumber: z.string().max(10),
+  seriesTitle: z.string().max(100).default(""),
+  seriesPart: z.string().max(4).default(""),
   content: z.string().max(200000),
 });
 export type PostDraft = z.infer<typeof draftSchema>;
@@ -33,6 +35,14 @@ export function validateDraft(draft: PostDraft, publish: boolean): string | null
       Number(draft.dayNumber) > 36500)
   )
     return "Day number must be between 1 and 36500.";
+  const seriesTitle = draft.seriesTitle?.trim() ?? "";
+  const seriesPart = draft.seriesPart ?? "";
+  if (Boolean(seriesTitle) !== Boolean(seriesPart)) return "Enter both series title and part.";
+  if (
+    seriesPart &&
+    (!/^\d+$/.test(seriesPart) || Number(seriesPart) < 1 || Number(seriesPart) > 1000)
+  )
+    return "Series part must be between 1 and 1000.";
   const text = draft.content
     .replace(/<[^>]*>/g, "")
     .replace(/&nbsp;/gi, " ")

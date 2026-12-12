@@ -55,7 +55,7 @@ function AdminPage() {
     queryKey: ["admin-stats", user?.id],
     enabled: !loading && Boolean(user) && isAdmin,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("admin_site_stats" as never);
+      const { data, error } = await supabase.rpc("admin_site_stats");
       if (error) throw error;
       const stats = (
         data as unknown as Array<{
