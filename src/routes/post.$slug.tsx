@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Container, SiteLayout } from "@/components/site/SiteLayout";
 import { InitialAvatar } from "@/components/site/InitialAvatar";
+import { ArticleSeries } from "@/components/site/ArticleSeries";
 import { ReadingProgress } from "@/components/site/ReadingProgress";
 import { SafeArticle } from "@/components/site/SafeArticle";
 import { PostImage } from "@/components/site/PostImage";
@@ -345,6 +346,8 @@ function PostPage() {
           <div id="article-body">
             <SafeArticle html={post.content} />
           </div>
+
+          {published && post.series_title && post.series_part && <ArticleSeries post={post} />}
 
           {post.tags?.length ? (
             <div className="mt-10 flex flex-wrap gap-2">

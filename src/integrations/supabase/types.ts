@@ -204,6 +204,8 @@ export type Database = {
           cover_image: string | null;
           created_at: string;
           day_number: number | null;
+          series_title: string | null;
+          series_part: number | null;
           id: string;
           like_count: number;
           published_at: string | null;
@@ -225,6 +227,8 @@ export type Database = {
           cover_image?: string | null;
           created_at?: string;
           day_number?: number | null;
+          series_title?: string | null;
+          series_part?: number | null;
           id?: string;
           like_count?: number;
           published_at?: string | null;
@@ -246,6 +250,8 @@ export type Database = {
           cover_image?: string | null;
           created_at?: string;
           day_number?: number | null;
+          series_title?: string | null;
+          series_part?: number | null;
           id?: string;
           like_count?: number;
           published_at?: string | null;
@@ -376,6 +382,15 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_site_stats: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          total_posts: number;
+          published_posts: number;
+          total_views: number;
+          open_reports: number;
+        }[];
+      };
       following_feed_ids: {
         Args: { page_offset?: number; page_size?: number };
         Returns: { post_id: string }[];

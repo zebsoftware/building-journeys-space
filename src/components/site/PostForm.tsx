@@ -27,6 +27,8 @@ export type PostDraft = {
   coverImage: string;
   reflectionPrompt: string;
   dayNumber: string;
+  seriesTitle: string;
+  seriesPart: string;
   content: string;
 };
 
@@ -39,6 +41,8 @@ function toDraft(post?: PostRow | null): PostDraft {
     coverImage: post?.cover_image ?? "",
     reflectionPrompt: post?.reflection_prompt ?? "",
     dayNumber: post?.day_number ? String(post.day_number) : "",
+    seriesTitle: post?.series_title ?? "",
+    seriesPart: post?.series_part ? String(post.series_part) : "",
     content: post?.content ?? "",
   };
 }
@@ -179,6 +183,8 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
         cover_image: safeWebUrl(coverImage) ?? null,
         reflection_prompt: draft.reflectionPrompt.trim() || null,
         day_number: draft.dayNumber ? Number(draft.dayNumber) : null,
+        series_title: draft.seriesTitle.trim() || null,
+        series_part: draft.seriesPart ? Number(draft.seriesPart) : null,
         content: draft.content,
         read_minutes: readingMinutes(draft.content),
         status,
@@ -454,6 +460,29 @@ export function PostForm({ existing }: { existing?: PostRow | null }) {
               />
             </label>
 
+            <label className="block">
+              <span className={labelClass}>Series title (optional)</span>
+              <input
+                maxLength={100}
+                value={draft.seriesTitle}
+                onChange={(e) => set("seriesTitle", e.target.value)}
+                className={field}
+              />
+              <span className="mt-2 block text-xs text-inksoft">
+                Use the same series title on each article in the series.
+              </span>
+            </label>
+            <label className="block">
+              <span className={labelClass}>Series part (optional)</span>
+              <input
+                type="number"
+                min={1}
+                max={1000}
+                value={draft.seriesPart}
+                onChange={(e) => set("seriesPart", e.target.value)}
+                className={field}
+              />
+            </label>
             <label className="block sm:col-span-2">
               <span className={labelClass}>Reflection prompt</span>
 
