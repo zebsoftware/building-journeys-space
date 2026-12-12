@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ArrowRight } from "lucide-react";
 import heroFont from "@/assets/fonts/fraunces-latin.woff2?url";
 import { Container, SectionHeading, SiteLayout } from "@/components/site/SiteLayout";
+import { Newsletter } from "@/components/site/Newsletter";
 import { PostCard, PostRowItem } from "@/components/site/PostCard";
 import { LAUNCH_CATEGORIES } from "@/lib/categories";
 import { loadPublicHome } from "@/lib/public-home.functions";
@@ -93,6 +94,9 @@ function Index() {
           </div>
         </Container>
       </section>
+      <Container className="py-12">
+        <Newsletter />
+      </Container>
       <section className="bg-card">
         <Container className="py-16">
           <div className="rounded-2xl bg-inverse p-8 text-inverse-foreground sm:p-12">

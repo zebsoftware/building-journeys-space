@@ -35,6 +35,20 @@ function AdminPage() {
   const { isAdmin, loading, user } = useAuth();
   const qc = useQueryClient();
 
+  const { data: subscribers = [], isError: subscribersError } = useQuery({
+    queryKey: ["admin-newsletter", user?.id],
+    enabled: !loading && Boolean(user) && isAdmin,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("newsletter_subscribers")
+        .select("email,status,confirmed_at,synced_at")
+        .order("requested_at", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
   const { data: siteStats, isError: statsError } = useQuery({
     queryKey: ["admin-stats", user?.id],
     enabled: !loading && Boolean(user) && isAdmin,
@@ -207,6 +221,39 @@ function AdminPage() {
             Statistics unavailable. Other moderation tools remain accessible.
           </p>
         )}
+        <h2 className="mt-14 border-b border-line pb-4 font-display text-2xl">
+          Newsletter subscribers
+        </h2>
+        <p className="mt-3 text-sm text-inksoft">
+          Latest 100 requests. Manage broadcasts and unsubscribe preferences in Resend.
+        </p>
+        {subscribersError ? (
+          <p role="alert" className="py-4 text-sm text-destructive">
+            Subscribers unavailable.
+          </p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {subscribers.map((subscriber) => (
+              <li
+                key={subscriber.email}
+                className="flex flex-wrap justify-between gap-2 py-3 text-sm"
+              >
+                <span className="break-all">{subscriber.email}</span>
+                <span>
+                  {subscriber.status} · {subscriber.synced_at ? "Synced" : "Not synced"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <a
+          href="https://resend.com/broadcasts"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-block text-sm underline-link"
+        >
+          Manage newsletter broadcasts
+        </a>
         <h2 className="mt-14 border-b border-line pb-4 font-display text-2xl">Posts</h2>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">

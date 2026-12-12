@@ -8,6 +8,36 @@ export type Database = {
   };
   public: {
     Tables: {
+      newsletter_subscribers: {
+        Row: {
+          email: string;
+          status: string;
+          token_hash: string;
+          consent_at: string;
+          requested_at: string;
+          confirmed_at: string | null;
+          synced_at: string | null;
+        };
+        Insert: {
+          email: string;
+          status?: string;
+          token_hash: string;
+          consent_at?: string;
+          requested_at?: string;
+          confirmed_at?: string | null;
+          synced_at?: string | null;
+        };
+        Update: {
+          email?: string;
+          status?: string;
+          token_hash?: string;
+          consent_at?: string;
+          requested_at?: string;
+          confirmed_at?: string | null;
+          synced_at?: string | null;
+        };
+        Relationships: [];
+      };
       author_follows: {
         Row: { follower_id: string; following_id: string; created_at: string };
         Insert: { follower_id: string; following_id: string; created_at?: string };
