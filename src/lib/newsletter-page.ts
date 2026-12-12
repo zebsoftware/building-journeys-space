@@ -47,8 +47,7 @@ footer{margin-top:32px;padding-top:22px;border-top:1px solid #ddd4c4;font:italic
         "Cache-Control": "no-store",
         "Referrer-Policy": "no-referrer",
         "Content-Type": "text/html; charset=utf-8",
-        "Content-Security-Policy":
-          `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`,
+        "Content-Security-Policy": `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`,
       },
     },
   );
