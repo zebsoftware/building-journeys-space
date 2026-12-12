@@ -1,10 +1,12 @@
+import { randomBytes } from "node:crypto";
+
 type State = "confirm" | "success" | "expired" | "error";
 
 export function newsletterPage(state: State, status = 200, token = "") {
   const copy = {
     confirm: {
-      title: "One more step.",
-      body: "Confirm your subscription to The Founder Weekly and discover meaningful stories, ideas and discoveries.",
+      title: "Confirming your subscription…",
+      body: "We’re getting your subscription ready.",
     },
     success: {
       title: "You’re in.",
@@ -19,10 +21,11 @@ export function newsletterPage(state: State, status = 200, token = "") {
       body: "We couldn't complete your request. Please return to the homepage and try again.",
     },
   }[state];
+  const nonce = randomBytes(18).toString("base64");
   const validToken = /^[a-f0-9]{64}$/.test(token);
   const action =
     state === "confirm" && validToken
-      ? `<form method="post" action="/api/newsletter/confirm"><input type="hidden" name="token" value="${token}"><button type="submit">Confirm my subscription &rarr;</button></form>`
+      ? `<form id="confirmation" method="post" action="/api/newsletter/confirm"><input type="hidden" name="token" value="${token}"><noscript><button type="submit">Confirm my subscription &rarr;</button></noscript></form><script nonce="${nonce}">document.getElementById("confirmation").submit();</script>`
       : '<a class="button" href="/">Back to homepage &rarr;</a>';
   return new Response(
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>${copy.title} | The Founder</title><style>
@@ -45,7 +48,7 @@ footer{margin-top:32px;padding-top:22px;border-top:1px solid #ddd4c4;font:italic
         "Referrer-Policy": "no-referrer",
         "Content-Type": "text/html; charset=utf-8",
         "Content-Security-Policy":
-          "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+          `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`,
       },
     },
   );

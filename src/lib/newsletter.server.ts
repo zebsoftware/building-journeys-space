@@ -24,7 +24,9 @@ export async function serveNewsletter(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const confirmation = url.pathname === "/api/newsletter/confirm";
   const reply = (message: string, status = 200) =>
-    confirmation ? newsletterPage(status === 400 ? "expired" : "error", status) : json(message, status);
+    confirmation
+      ? newsletterPage(status === 400 ? "expired" : "error", status)
+      : json(message, status);
   const site = process.env["NEWSLETTER_SITE_URL"];
   const sender = process.env["NEWSLETTER_FROM_EMAIL"];
   const segment = process.env["RESEND_NEWSLETTER_SEGMENT_ID"];
@@ -38,7 +40,7 @@ export async function serveNewsletter(request: Request): Promise<Response> {
   }
   if (request.method === "GET") return Response.redirect(new URL("/", url), 303);
   if (request.method !== "POST") return reply("Method not allowed.", 405);
-  // Confirmation is protected by a high-entropy, expiring bearer token and an explicit POST.
+  // Confirmation uses a high-entropy, expiring bearer token and a browser POST.
   // Email in-app browsers may send an opaque or missing Origin after a no-referrer navigation.
   const origin = request.headers.get("origin");
   const configuredOrigin = new URL(site).origin;
