@@ -66,9 +66,15 @@ export function Newsletter() {
           <span>I agree to receive The Founder Weekly by email.</span>
         </label>
         <p className="mt-2 text-xs opacity-80">
-          See our <Link to="/privacy" className="underline">privacy policy</Link>. Unsubscribe at any time.
+          See our{" "}
+          <Link to="/privacy" className="underline">
+            privacy policy
+          </Link>
+          . Unsubscribe at any time.
         </p>
-        <p role="status" className="mt-3 text-sm">{message}</p>
+        <p role="status" className="mt-3 text-sm">
+          {message}
+        </p>
       </form>
     </section>
   );

@@ -31,7 +31,14 @@ export async function serveNewsletter(request: Request): Promise<Response> {
     if (!/^[a-f0-9]{64}$/.test(token)) return json("Invalid confirmation link.", 400);
     return new Response(
       `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Confirm newsletter</title><h1>Confirm The Founder Weekly</h1><p>Click below to confirm your subscription.</p><form method="post"><input type="hidden" name="token" value="${token}"><button>Confirm subscription</button></form></html>`,
-      { headers: { ...headers, "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": "default-src 'none'; form-action 'self'; frame-ancestors 'none'" } },
+      {
+        headers: {
+          ...headers,
+          "Content-Type": "text/html; charset=utf-8",
+          "Content-Security-Policy":
+            "default-src 'none'; form-action 'self'; frame-ancestors 'none'",
+        },
+      },
     );
   }
   if (request.method !== "POST") return json("Method not allowed.", 405);
@@ -39,12 +46,18 @@ export async function serveNewsletter(request: Request): Promise<Response> {
   try {
     const body = await request.text();
     if (body.length > 2048) return json("Invalid request.", 400);
-    const data = (url.pathname === "/api/newsletter/confirm"
-      ? { token: new URLSearchParams(body).get("token") }
-      : JSON.parse(body)) as { email?: unknown; consent?: unknown; token?: unknown };
+    const data = (
+      url.pathname === "/api/newsletter/confirm"
+        ? { token: new URLSearchParams(body).get("token") }
+        : JSON.parse(body)
+    ) as { email?: unknown; consent?: unknown; token?: unknown };
     if (url.pathname === "/api/newsletter/subscribe") {
       const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
-      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || data.consent !== true) {
+      if (
+        email.length > 254 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+        data.consent !== true
+      ) {
         return json("Enter a valid email and agree to receive the newsletter.", 400);
       }
       const { data: existing, error } = await supabaseAdmin
@@ -88,7 +101,11 @@ export async function serveNewsletter(request: Request): Promise<Response> {
         .eq("token_hash", hash(token))
         .maybeSingle();
       if (error) throw error;
-      if (!row || row.status === "unsubscribed" || Date.now() - Date.parse(row.requested_at) > 86400000) {
+      if (
+        !row ||
+        row.status === "unsubscribed" ||
+        Date.now() - Date.parse(row.requested_at) > 86400000
+      ) {
         return json("Confirmation link expired or invalid.", 400);
       }
       if (row.synced_at) return json("Your subscription is confirmed.");

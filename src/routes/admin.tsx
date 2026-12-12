@@ -228,13 +228,20 @@ function AdminPage() {
           Latest 100 requests. Manage broadcasts and unsubscribe preferences in Resend.
         </p>
         {subscribersError ? (
-          <p role="alert" className="py-4 text-sm text-destructive">Subscribers unavailable.</p>
+          <p role="alert" className="py-4 text-sm text-destructive">
+            Subscribers unavailable.
+          </p>
         ) : (
           <ul className="divide-y divide-line">
             {subscribers.map((subscriber) => (
-              <li key={subscriber.email} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
+              <li
+                key={subscriber.email}
+                className="flex flex-wrap justify-between gap-2 py-3 text-sm"
+              >
                 <span className="break-all">{subscriber.email}</span>
-                <span>{subscriber.status} · {subscriber.synced_at ? "Synced" : "Not synced"}</span>
+                <span>
+                  {subscriber.status} · {subscriber.synced_at ? "Synced" : "Not synced"}
+                </span>
               </li>
             ))}
           </ul>
