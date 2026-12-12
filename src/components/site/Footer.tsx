@@ -12,7 +12,9 @@ function TikTokIcon({ className }: { className?: string }) {
 const QUICK_LINKS = [
   { label: "Home", to: "/" },
   { label: "Stories", to: "/stories" },
-  { label: "Journeys", to: "/journeys" },
+  { label: "Learning", to: "/learning" },
+  { label: "Ideas", to: "/ideas" },
+  { label: "People", to: "/people" },
 ] as const;
 
 const INFORMATION_LINKS = [
@@ -44,7 +46,7 @@ export function Footer() {
               The Founder
             </Link>
             <p className="mt-3 max-w-[30ch] text-sm leading-relaxed text-inksoft">
-              Everyone is creating something.
+              Everyone has a story worth sharing.
             </p>
           </div>
 

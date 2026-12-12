@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { Container, SiteLayout } from "@/components/site/SiteLayout";
 import { CreativityCard, JourneyCard, PostRowItem } from "@/components/site/PostCard";
-import { CATEGORY_BY_SLUG, type CategorySlug } from "@/lib/categories";
+import { CATEGORY_BY_SLUG, LAUNCH_CATEGORIES, type CategorySlug } from "@/lib/categories";
 import { fetchPosts, type Sort } from "@/lib/posts";
 
 const SORTS: { key: Sort; label: string }[] = [
@@ -13,7 +13,8 @@ const SORTS: { key: Sort; label: string }[] = [
 ];
 
 export function CategoryPage({ slug }: { slug: CategorySlug }) {
-  const meta = CATEGORY_BY_SLUG[slug];
+  const meta =
+    LAUNCH_CATEGORIES.find((category) => category.slug === slug) ?? CATEGORY_BY_SLUG[slug];
   const [sort, setSort] = useState<Sort>("latest");
 
   const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage } =

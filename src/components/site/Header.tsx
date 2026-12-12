@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Menu, Moon, PenLine, Search, Sun, X } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 
-import { CATEGORIES } from "@/lib/categories";
+import { LAUNCH_CATEGORIES } from "@/lib/categories";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/lib/theme";
 const AccountMenu = lazy(() => import("./AccountMenu"));
@@ -33,7 +33,7 @@ export function Header() {
           aria-label="Main navigation"
           className="hidden items-center gap-6 text-sm text-inksoft xl:flex"
         >
-          {CATEGORIES.map((category) => (
+          {LAUNCH_CATEGORIES.map((category) => (
             <Link
               key={category.slug}
               to={category.path}
@@ -105,7 +105,7 @@ export function Header() {
         className="border-t border-line bg-background xl:hidden"
       >
         <div className="mx-auto flex max-w-[1200px] flex-col gap-1 px-6 py-4">
-          {CATEGORIES.map((category) => (
+          {LAUNCH_CATEGORIES.map((category) => (
             <Link
               key={category.slug}
               to={category.path}
