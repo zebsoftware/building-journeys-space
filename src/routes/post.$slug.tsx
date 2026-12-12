@@ -112,7 +112,7 @@ function PostPage() {
     queryFn: () => fetchPostBySlug(slug, { publishedOnly: !user }),
     enabled: !loading,
     initialData: !user ? (publicPost ?? undefined) : undefined,
-    staleTime: !user && publicPost ? 30_000 : 0,
+    staleTime: !user && publicPost ? 120_000 : 30_000,
   });
 
   const candidate = queriedPost === undefined ? publicPost : queriedPost;
@@ -123,7 +123,20 @@ function PostPage() {
       : null;
   const published = post?.status === "published";
   useEffect(() => {
-    if (published) void incrementViews(slug);
+    if (!published) return;
+    const timer = window.setTimeout(() => {
+      if (document.visibilityState !== "visible") return;
+      const key = `founder-view:${slug}`;
+      try {
+        const previous = Number(sessionStorage.getItem(key) ?? 0);
+        if (Date.now() - previous < 30 * 60_000) return;
+        sessionStorage.setItem(key, String(Date.now()));
+      } catch {
+        // Browsers may disable storage.
+      }
+      void incrementViews(slug);
+    }, 10_000);
+    return () => window.clearTimeout(timer);
   }, [published, slug]);
 
   const {
@@ -132,6 +145,7 @@ function PostPage() {
     isLoading: commentsLoading,
   } = useQuery({
     queryKey: ["comments", post?.id, user?.id ?? null],
+    staleTime: 120_000,
     queryFn: () => fetchComments(post!.id),
     enabled: !loading && Boolean(post?.id) && published,
   });
@@ -148,8 +162,9 @@ function PostPage() {
 
   const { data: related = [] } = useQuery({
     queryKey: ["related", post?.category],
+    staleTime: 300_000,
     queryFn: () => fetchPosts({ category: post!.category, limit: 4 }),
-    enabled: Boolean(post?.category),
+    enabled: Boolean(post?.category) && published,
   });
 
   const reactionMutation = useMutation({
@@ -268,6 +283,7 @@ function PostPage() {
                   bookmarkMutation.mutate();
                 }}
                 aria-label="Bookmark"
+                aria-pressed={Boolean(engagement?.bookmarked)}
                 className={`grid size-9 place-items-center rounded-full border border-line transition-colors hover:bg-muted ${
                   engagement?.bookmarked ? "bg-ember/10 text-emberdeep" : ""
                 }`}

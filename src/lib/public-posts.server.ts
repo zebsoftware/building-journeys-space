@@ -1,3 +1,9 @@
+// Bounded, short-lived cache of anonymous public reads per warm server instance.
+// Never cache article bodies: unpublishing must take effect on the next server read.
+const summaries = new Map<string, { expires: number; rows: unknown[] }>();
+const MAX_ENTRIES = 128;
+const TTL = 60_000;
+
 async function fetchPublicRows<T>(
   table: "posts" | "editorial_settings",
   params: Record<string, string>,
@@ -14,6 +20,13 @@ async function fetchPublicRows<T>(
     url.search = new URLSearchParams(
       table === "posts" ? { ...params, status: "eq.published" } : params,
     ).toString();
+    const cacheable =
+      table === "editorial_settings" ||
+      (typeof params["select"] === "string" && !params["select"].split(",").includes("content"));
+    const cacheKey = url.href;
+    const cached = cacheable ? summaries.get(cacheKey) : undefined;
+    if (cached && cached.expires > Date.now()) return cached.rows as T[];
+    if (cached) summaries.delete(cacheKey);
     const headers: Record<string, string> = { apikey: key };
     if (key.startsWith("eyJ")) {
       const payload = JSON.parse(
@@ -25,7 +38,15 @@ async function fetchPublicRows<T>(
     const response = await fetch(url, { headers, signal, cache: "no-store" });
     if (!response.ok) return null;
     const rows: unknown = await response.json();
-    return Array.isArray(rows) ? (rows as T[]) : null;
+    if (!Array.isArray(rows)) return null;
+    if (cacheable && rows.length <= 500) {
+      if (summaries.size >= MAX_ENTRIES) {
+        const oldest = summaries.keys().next().value;
+        if (oldest !== undefined) summaries.delete(oldest);
+      }
+      summaries.set(cacheKey, { expires: Date.now() + TTL, rows });
+    }
+    return rows as T[];
   } catch {
     return null;
   }

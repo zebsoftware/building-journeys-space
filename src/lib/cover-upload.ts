@@ -13,12 +13,41 @@ export function validateImage(file: File, profile: ImageProfile) {
   }
 }
 
+async function optimizeImage(file: File, profile: ImageProfile): Promise<File> {
+  // Preserve animation and transparency when conversion is unsupported.
+  if (file.type === "image/gif" || typeof createImageBitmap !== "function") return file;
+  let bitmap: ImageBitmap | undefined;
+  try {
+    bitmap = await createImageBitmap(file);
+    const maxEdge = profile === "avatar" ? 384 : 1600;
+    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) return file;
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/webp", profile === "avatar" ? 0.8 : 0.78),
+    );
+    if (!blob || blob.type !== "image/webp" || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", {
+      type: blob.type,
+    });
+  } catch {
+    return file;
+  } finally {
+    bitmap?.close();
+  }
+}
+
 export async function uploadImage(
   file: File,
   userId: string,
   profile: ImageProfile,
 ): Promise<string> {
   validateImage(file, profile);
+  file = await optimizeImage(file, profile);
   const extensions: Record<string, string> = {
     "image/jpeg": "jpg",
     "image/png": "png",
