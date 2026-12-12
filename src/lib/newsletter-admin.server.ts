@@ -24,16 +24,16 @@ export async function serveNewsletterAdmin(request: Request) {
     const raw = await request.text();
     if (raw.length > 25000) return reply("Campaign too long.", 400);
     const input = JSON.parse(raw) as Record<string, unknown>;
-    const subject = typeof input.subject === "string" ? input.subject.trim() : "";
-    const body = typeof input.body === "string" ? input.body.trim() : "";
+    const subject = typeof input["subject"] === "string" ? input["subject"].trim() : "";
+    const body = typeof input["body"] === "string" ? input["body"].trim() : "";
     if (!subject || subject.length > 150 || /[\r\n]/.test(subject) || !body || body.length > 20000)
       return reply("Enter a subject and message within the limits.", 400);
     const key = process.env["RESEND_NEWSLETTER_API_KEY"];
     const from = process.env["NEWSLETTER_FROM_EMAIL"];
     const segment = process.env["RESEND_NEWSLETTER_SEGMENT_ID"];
     if (!key || !from || !segment) return reply("Newsletter is not configured.", 503);
-    const test = input.action === "test";
-    if (!test && input.action !== "draft") return reply("Invalid action.", 400);
+    const test = input["action"] === "test";
+    if (!test && input["action"] !== "draft") return reply("Invalid action.", 400);
     if (test && !data.user.email) return reply("Your account has no email.", 400);
     const payload = test
       ? {

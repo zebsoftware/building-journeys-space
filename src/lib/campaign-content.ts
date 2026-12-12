@@ -9,7 +9,7 @@ export function escapeEmail(value: string) {
       "{": "&#123;",
       "}": "&#125;",
     };
-    return entities[char];
+    return entities[char] ?? char;
   });
 }
 
