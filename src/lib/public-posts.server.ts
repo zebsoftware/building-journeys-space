@@ -1,4 +1,5 @@
-export async function fetchPublicPostRows<T>(
+async function fetchPublicRows<T>(
+  table: "posts" | "editorial_settings",
   params: Record<string, string>,
   signal: AbortSignal,
 ): Promise<T[] | null> {
@@ -8,9 +9,9 @@ export async function fetchPublicPostRows<T>(
   if (!base || !key) return null;
 
   try {
-    const url = new URL("/rest/v1/posts", base);
+    const url = new URL(`/rest/v1/${table}`, base);
     // Never use a visitor token or service-role key, and only query published posts.
-    url.search = new URLSearchParams({ ...params, status: "eq.published" }).toString();
+    url.search = new URLSearchParams(table === "posts" ? { ...params, status: "eq.published" } : params).toString();
     const headers: Record<string, string> = { apikey: key };
     if (key.startsWith("eyJ")) {
       const payload = JSON.parse(
@@ -26,4 +27,16 @@ export async function fetchPublicPostRows<T>(
   } catch {
     return null;
   }
+}
+
+export function fetchPublicPostRows<T>(params: Record<string, string>, signal: AbortSignal) {
+  return fetchPublicRows<T>("posts", params, signal);
+}
+
+export function fetchPublicEditorialRows<T>(signal: AbortSignal) {
+  return fetchPublicRows<T>(
+    "editorial_settings",
+    { select: "active_categories,featured_post_id,show_newsletter,show_community", id: "eq.true" },
+    signal,
+  );
 }

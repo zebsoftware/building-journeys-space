@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Facebook, Instagram, Twitter } from "lucide-react";
+import { useEditorialCategories } from "@/lib/editorial";
 
 function TikTokIcon({ className }: { className?: string }) {
   return (
@@ -8,14 +9,6 @@ function TikTokIcon({ className }: { className?: string }) {
     </svg>
   );
 }
-
-const QUICK_LINKS = [
-  { label: "Home", to: "/" },
-  { label: "Stories", to: "/stories" },
-  { label: "Learning", to: "/learning" },
-  { label: "Ideas", to: "/ideas" },
-  { label: "People", to: "/people" },
-] as const;
 
 const INFORMATION_LINKS = [
   { label: "About", to: "/about" },
@@ -33,6 +26,8 @@ const SOCIALS = [
 ];
 
 export function Footer() {
+  const categories = useEditorialCategories();
+  const quickLinks = [{ label: "Home", to: "/" as const }, ...categories.map((category) => ({ label: category.shortLabel, to: category.path }))];
   return (
     <footer className="border-t border-line bg-background">
       <div className="mx-auto max-w-[1200px] px-6">
@@ -53,7 +48,7 @@ export function Footer() {
           {/* Quick links - single row */}
           <nav aria-label="Footer navigation" className="flex flex-col items-start gap-3">
             <p className="text-xs uppercase tracking-[0.15em] text-inksoft">Explore</p>
-            {QUICK_LINKS.map(({ label, to }) => (
+            {quickLinks.map(({ label, to }) => (
               <Link
                 key={label}
                 to={to}

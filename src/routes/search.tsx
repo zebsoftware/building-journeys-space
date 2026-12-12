@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 
 import { Container, SiteLayout } from "@/components/site/SiteLayout";
 import { PostRowItem } from "@/components/site/PostCard";
-import { LAUNCH_CATEGORIES, LAUNCH_CATEGORY_SLUGS, type CategorySlug } from "@/lib/categories";
+import type { CategorySlug } from "@/lib/categories";
+import { useEditorialCategories } from "@/lib/editorial";
 import { fetchPosts, type PostSummary } from "@/lib/posts";
 
 export const Route = createFileRoute("/search")({
@@ -25,23 +26,26 @@ export const Route = createFileRoute("/search")({
 });
 
 function SearchPage() {
+  const categories = useEditorialCategories();
+  const slugs = categories.map((item) => item.slug);
   const [term, setTerm] = useState("");
   const [debounced, setDebounced] = useState("");
   useEffect(() => {
     const timer = window.setTimeout(() => setDebounced(term), 300);
     return () => window.clearTimeout(timer);
   }, [term]);
-  const [category, setCategory] = useState<CategorySlug | "all">("all");
+  const [selectedCategory, setCategory] = useState<CategorySlug | "all">("all");
+  const category = selectedCategory !== "all" && slugs.includes(selectedCategory) ? selectedCategory : "all";
 
   const { data, isFetching, isError, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery<
       PostSummary[],
       Error,
       InfiniteData<PostSummary[], number>,
-      readonly ["search", string, CategorySlug | "all"],
+      readonly ["search", string, CategorySlug | "all", string],
       number
     >({
-      queryKey: ["search", debounced, category],
+      queryKey: ["search", debounced, category, slugs.join(",")],
       initialPageParam: 0,
       getNextPageParam: (last, pages) => (last.length === 30 ? pages.length * 30 : undefined),
       queryFn: ({ pageParam }) =>
@@ -49,7 +53,7 @@ function SearchPage() {
           limit: 30,
           offset: pageParam,
           search: debounced,
-          ...(category === "all" ? { categories: LAUNCH_CATEGORY_SLUGS } : { category }),
+          ...(category === "all" ? { categories: slugs } : { category }),
         }),
     });
 
@@ -83,7 +87,7 @@ function SearchPage() {
             >
               All categories
             </button>
-            {LAUNCH_CATEGORIES.map((item) => (
+            {categories.map((item) => (
               <button
                 key={item.slug}
                 type="button"

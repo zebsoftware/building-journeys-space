@@ -8,6 +8,38 @@ export type Database = {
   };
   public: {
     Tables: {
+      editorial_settings: {
+        Row: {
+          id: boolean;
+          active_categories: Database["public"]["Enums"]["post_category"][];
+          featured_post_id: string | null;
+          show_newsletter: boolean;
+          show_community: boolean;
+        };
+        Insert: {
+          id?: boolean;
+          active_categories?: Database["public"]["Enums"]["post_category"][];
+          featured_post_id?: string | null;
+          show_newsletter?: boolean;
+          show_community?: boolean;
+        };
+        Update: {
+          id?: boolean;
+          active_categories?: Database["public"]["Enums"]["post_category"][];
+          featured_post_id?: string | null;
+          show_newsletter?: boolean;
+          show_community?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "editorial_settings_featured_post_id_fkey";
+            columns: ["featured_post_id"];
+            isOneToOne: false;
+            referencedRelation: "posts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       newsletter_subscribers: {
         Row: {
           email: string;
