@@ -5,7 +5,7 @@ import heroFont from "@/assets/fonts/fraunces-latin.woff2?url";
 import { Container, SectionHeading, SiteLayout } from "@/components/site/SiteLayout";
 import { Newsletter } from "@/components/site/Newsletter";
 import { PostCard, PostRowItem } from "@/components/site/PostCard";
-import { LAUNCH_CATEGORIES } from "@/lib/categories";
+import { editorialCategories, useEditorialSettings, DEFAULT_EDITORIAL } from "@/lib/editorial";
 import { loadPublicHome } from "@/lib/public-home.functions";
 
 export const Route = createFileRoute("/")({
@@ -34,6 +34,8 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const { feed } = Route.useLoaderData();
+  const { data: editorial = DEFAULT_EDITORIAL } = useEditorialSettings();
+  const categories = editorialCategories(editorial.active_categories);
   return (
     <SiteLayout>
       <section className="border-b border-line">
@@ -80,7 +82,7 @@ function Index() {
         <Container className="py-14">
           <SectionHeading eyebrow="Follow your curiosity" title="Explore by topic" />
           <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-            {LAUNCH_CATEGORIES.map((category) => (
+            {categories.map((category) => (
               <Link
                 key={category.slug}
                 to={category.path}
@@ -94,27 +96,31 @@ function Index() {
           </div>
         </Container>
       </section>
-      <Container className="py-12">
-        <Newsletter />
-      </Container>
-      <section className="bg-card">
-        <Container className="py-16">
-          <div className="rounded-2xl bg-inverse p-8 text-inverse-foreground sm:p-12">
-            <p className="text-xs uppercase tracking-widest">A community for curious minds</p>
-            <h2 className="mt-3 font-display text-4xl">Your perspective belongs here.</h2>
-            <p className="mt-4 max-w-xl leading-relaxed">
-              You don't need to be a company founder, an expert or a famous writer. Share what
-              you've experienced, what you've learned, or what makes you curious.
-            </p>
-            <Link
-              to="/write"
-              className="mt-6 inline-block rounded-full bg-background px-6 py-3 text-sm text-foreground"
-            >
-              Share your story
-            </Link>
-          </div>
+      {editorial.show_newsletter && (
+        <Container className="py-12">
+          <Newsletter />
         </Container>
-      </section>
+      )}
+      {editorial.show_community && (
+        <section className="bg-card">
+          <Container className="py-16">
+            <div className="rounded-2xl bg-inverse p-8 text-inverse-foreground sm:p-12">
+              <p className="text-xs uppercase tracking-widest">A community for curious minds</p>
+              <h2 className="mt-3 font-display text-4xl">Your perspective belongs here.</h2>
+              <p className="mt-4 max-w-xl leading-relaxed">
+                You don't need to be a company founder, an expert or a famous writer. Share what
+                you've experienced, what you've learned, or what makes you curious.
+              </p>
+              <Link
+                to="/write"
+                className="mt-6 inline-block rounded-full bg-background px-6 py-3 text-sm text-foreground"
+              >
+                Share your story
+              </Link>
+            </div>
+          </Container>
+        </section>
+      )}
     </SiteLayout>
   );
 }
@@ -123,6 +129,16 @@ function HomeFeed({ posts }: { posts: Awaited<ReturnType<typeof loadPublicHome>>
   const latest = posts.latest ?? [];
   return (
     <>
+      {posts.featured && (
+        <section className="border-b border-line bg-card">
+          <Container className="py-12">
+            <SectionHeading eyebrow="Selected by our editors" title="Editor’s pick" />
+            <div className="max-w-xl">
+              <PostCard post={posts.featured} />
+            </div>
+          </Container>
+        </section>
+      )}
       {latest.length > 0 ? (
         <section className="border-b border-line">
           <Container className="py-12">
@@ -151,8 +167,8 @@ function HomeFeed({ posts }: { posts: Awaited<ReturnType<typeof loadPublicHome>>
           </p>
         </Container>
       )}
-      {LAUNCH_CATEGORIES.map((category) => {
-        const entries = posts[category.slug];
+      {editorialCategories(posts.settings.active_categories).map((category) => {
+        const entries = posts.byCategory[category.slug];
         if (!entries?.length) return null;
         return (
           <section key={category.slug} className="border-b border-line">

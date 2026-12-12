@@ -1,17 +1,9 @@
-import { fetchPublicPostRows } from "./public-posts.server";
+import { fetchPublicEditorialRows, fetchPublicPostRows } from "./public-posts.server";
+
+import { LAUNCH_CATEGORY_SLUGS, type CategorySlug } from "./categories";
 
 const origin = "https://thefounderblogs.com";
-const publicPaths = [
-  "/",
-  "/stories",
-  "/ideas",
-  "/learning",
-  "/people",
-  "/about",
-  "/contact",
-  "/privacy",
-  "/terms",
-];
+const publicPaths = ["/", "/about", "/contact", "/privacy", "/terms"];
 const batchSize = 500;
 const maxUrls = 50_000;
 const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
@@ -19,7 +11,11 @@ const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
 type SitemapPost = { id: string; slug: string; status: string };
 
 async function publishedPaths(signal: AbortSignal): Promise<string[] | null> {
-  const paths = new Set(publicPaths);
+  const settings = (
+    await fetchPublicEditorialRows<{ active_categories: CategorySlug[] }>(signal)
+  )?.[0];
+  const categories = settings?.active_categories ?? LAUNCH_CATEGORY_SLUGS;
+  const paths = new Set([...publicPaths, ...categories.map((category) => `/${category}`)]);
   let cursor: string | undefined;
 
   while (paths.size < maxUrls) {

@@ -1,11 +1,12 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bookmark, Link2, MessageCircle, Trash2 } from "lucide-react";
+import { Bookmark, Link2, MessageCircle, Share2, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Container, SiteLayout } from "@/components/site/SiteLayout";
 import { InitialAvatar } from "@/components/site/InitialAvatar";
+import { ReadingProgress } from "@/components/site/ReadingProgress";
 import { SafeArticle } from "@/components/site/SafeArticle";
 import { PostImage } from "@/components/site/PostImage";
 import { ReportButton } from "@/components/site/ReportButton";
@@ -220,11 +221,13 @@ function PostPage() {
     );
   }
 
+  const canonical = `https://thefounderblogs.com/post/${encodeURIComponent(post.slug)}`;
   const cover = coverFor(post);
   const canEdit = user?.id === post.author_id || isAdmin;
 
   return (
     <SiteLayout>
+      {published && <ReadingProgress slug={slug} />}
       <article>
         <Container className="max-w-[760px] py-14">
           <p className="text-[11px] uppercase tracking-[0.2em] text-ember">
@@ -270,17 +273,55 @@ function PostPage() {
               >
                 <Bookmark className={`size-3.5 ${engagement?.bookmarked ? "fill-current" : ""}`} />
               </button>
-              <button
-                type="button"
-                aria-label="Copy link"
-                onClick={() => {
-                  void navigator.clipboard.writeText(window.location.href);
-                  toast.success("Link copied");
-                }}
-                className="grid size-9 place-items-center rounded-full border border-line transition-colors hover:bg-muted"
-              >
-                <Link2 className="size-3.5" />
-              </button>
+              {published && (
+                <button
+                  type="button"
+                  aria-label="Copy link"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(canonical);
+                      toast.success("Link copied");
+                    } catch {
+                      toast.error("Could not copy the link.");
+                    }
+                  }}
+                  className="grid size-9 place-items-center rounded-full border border-line transition-colors hover:bg-muted"
+                >
+                  <Link2 className="size-3.5" />
+                </button>
+              )}
+              {published && (
+                <>
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(`${post.title} — ${canonical}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full border border-line px-3 py-2 text-xs hover:bg-muted"
+                  >
+                    WhatsApp
+                  </a>
+                  <button
+                    type="button"
+                    aria-label="Share article"
+                    className="grid size-9 place-items-center rounded-full border border-line hover:bg-muted"
+                    onClick={async () => {
+                      try {
+                        if (navigator.share)
+                          await navigator.share({ title: post.title, url: canonical });
+                        else {
+                          await navigator.clipboard.writeText(canonical);
+                          toast.success("Link copied");
+                        }
+                      } catch (error) {
+                        if (!(error instanceof Error && error.name === "AbortError"))
+                          toast.error("Could not share article.");
+                      }
+                    }}
+                  >
+                    <Share2 className="size-3.5" />
+                  </button>
+                </>
+              )}
             </div>
           </div>
 
@@ -301,7 +342,9 @@ function PostPage() {
             </p>
           ) : null}
 
-          <SafeArticle html={post.content} />
+          <div id="article-body">
+            <SafeArticle html={post.content} />
+          </div>
 
           {post.tags?.length ? (
             <div className="mt-10 flex flex-wrap gap-2">
