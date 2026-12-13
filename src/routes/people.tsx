@@ -1,16 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CategoryPage } from "@/components/site/CategoryPage";
-import { CATEGORY_BY_SLUG } from "@/lib/categories";
+import { pageTitle } from "@/lib/seo";
 
-const meta = CATEGORY_BY_SLUG.people;
+const title = pageTitle("Inspiring People & Life Stories");
+const description =
+  "Discover biographies and lessons from entrepreneurs, scientists, artists, innovators and unsung heroes.";
 export const Route = createFileRoute("/people")({
   head: () => ({
     links: [{ rel: "canonical", href: "https://thefounderblogs.com/people" }],
     meta: [
-      { title: `${meta.label} — The Founder` },
-      { name: "description", content: meta.blurb },
-      { property: "og:title", content: `${meta.label} — The Founder` },
-      { property: "og:description", content: meta.blurb },
+      { title: title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:url", content: "https://thefounderblogs.com/people" },
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: description },
     ],
   }),
   component: () => <CategoryPage slug="people" />,

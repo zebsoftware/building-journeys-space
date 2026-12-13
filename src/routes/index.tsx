@@ -7,6 +7,14 @@ import { Newsletter } from "@/components/site/Newsletter";
 import { PostCard, PostRowItem } from "@/components/site/PostCard";
 import { editorialCategories, useEditorialSettings, DEFAULT_EDITORIAL } from "@/lib/editorial";
 import { loadPublicHome } from "@/lib/public-home.functions";
+import {
+  SITE_TITLE,
+  SITE_DESCRIPTION,
+  SITE_URL,
+  SITE_LOGO,
+  publisher,
+  websiteStructuredData,
+} from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -15,16 +23,30 @@ export const Route = createFileRoute("/")({
       { rel: "preload", href: heroFont, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
     ],
     meta: [
-      { title: "The Founder — Everyone has a story worth sharing" },
+      { title: SITE_TITLE },
       {
         name: "description",
-        content:
-          "Discover meaningful stories, educational insights, fresh perspectives and remarkable people.",
+        content: SITE_DESCRIPTION,
       },
-      { property: "og:title", content: "The Founder — Everyone has a story worth sharing" },
+      { property: "og:title", content: SITE_TITLE },
       {
         property: "og:description",
-        content: "Stories, knowledge and perspectives for curious minds.",
+        content: SITE_DESCRIPTION,
+      },
+      { property: "og:url", content: `${SITE_URL}/` },
+      { property: "og:image", content: SITE_LOGO },
+      { name: "twitter:title", content: SITE_TITLE },
+      { name: "twitter:description", content: SITE_DESCRIPTION },
+      { name: "twitter:image", content: SITE_LOGO },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(websiteStructuredData),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({ "@context": "https://schema.org", ...publisher }),
       },
     ],
   }),
@@ -45,8 +67,8 @@ function Index() {
             Everyone has a <span className="italic text-ember">story worth sharing.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-inksoft">
-            Discover real experiences, explore new ideas, learn something meaningful and see the
-            world through different perspectives.
+            Explore real-life stories, personal growth, book insights, inspiring people and fresh
+            perspectives. Read, learn and share your own story with The Founder Blogs.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link

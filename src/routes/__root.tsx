@@ -10,6 +10,7 @@ import {
 import { lazy, Suspense, useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { SITE_NAME, SITE_TITLE, SITE_DESCRIPTION } from "@/lib/seo";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ThemeProvider, themeBootstrapScript } from "@/lib/theme";
 import { AuthProvider } from "@/hooks/useAuth";
@@ -18,22 +19,6 @@ import { Toaster } from "@/components/ui/sonner";
 declare const __VERCEL_IMAGE_OPTIMIZATION__: boolean;
 
 const PerformanceVitals = lazy(() => import("@/components/site/PerformanceVitals"));
-
-const SITE_URL = "https://thefounderblogs.com";
-const SITE_NAME = "The Founder";
-const SITE_TITLE = "The Founder — Everyone has a story worth sharing";
-
-const SITE_DESCRIPTION =
-  "Discover meaningful stories, educational insights, fresh perspectives and remarkable people.";
-
-const websiteStructuredData = JSON.stringify({
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: SITE_NAME,
-  alternateName: "The Founder Blogs",
-  url: `${SITE_URL}/`,
-  description: SITE_DESCRIPTION,
-});
 
 function NotFoundComponent() {
   return (
@@ -154,19 +139,15 @@ export const Route = createRootRouteWithContext<{
       },
       {
         property: "og:description",
-        content: "Stories, knowledge and perspectives for curious minds.",
+        content: SITE_DESCRIPTION,
       },
       {
         property: "og:type",
         content: "website",
       },
       {
-        property: "og:url",
-        content: `${SITE_URL}/`,
-      },
-      {
         name: "twitter:card",
-        content: "summary_large_image",
+        content: "summary",
       },
       {
         name: "twitter:title",
@@ -206,14 +187,6 @@ function RootShell({ children }: { children: ReactNode }) {
           nonce={nonce}
           dangerouslySetInnerHTML={{
             __html: themeBootstrapScript,
-          }}
-        />
-
-        <script
-          nonce={nonce}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: websiteStructuredData,
           }}
         />
 
