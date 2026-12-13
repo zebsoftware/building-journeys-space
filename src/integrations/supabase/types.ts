@@ -382,6 +382,18 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      claim_application_quota: {
+        Args: { p_scope: string; p_bucket: string; p_limit: number };
+        Returns: boolean;
+      };
+      claim_newsletter_confirmation: {
+        Args: { p_email: string; p_hash: string; p_limit: number };
+        Returns: boolean;
+      };
+      record_qualified_view: {
+        Args: { p_slug: string; p_visitor: string };
+        Returns: boolean;
+      };
       admin_site_stats: {
         Args: Record<PropertyKey, never>;
         Returns: {

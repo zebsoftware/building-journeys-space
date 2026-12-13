@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { newsletterConfirmationEmail } from "./newsletter-email";
 import { newsletterPage } from "./newsletter-page";
+import { claimQuota, visitorKey } from "./traffic-quota.server";
 
 const hash = (token: string) => createHash("sha256").update(token).digest("hex");
 const headers = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" };
@@ -64,28 +65,20 @@ export async function serveNewsletter(request: Request): Promise<Response> {
       ) {
         return json("Enter a valid email and agree to receive the newsletter.", 400);
       }
-      const { data: existing, error } = await supabaseAdmin
-        .from("newsletter_subscribers")
-        .select("status,requested_at")
-        .eq("email", email)
-        .maybeSingle();
-      if (error) throw error;
-      if (existing?.status === "confirmed") return json(generic);
-      if (existing && Date.now() - Date.parse(existing.requested_at) < 3600000) {
-        return json(generic);
-      }
+      const visitor = visitorKey(request);
+      if (visitor && !(await claimQuota(`subscribe:${visitor}`, 3))) return json(generic);
       const token = randomBytes(32).toString("hex");
-      const now = new Date().toISOString();
-      const { error: saveError } = await supabaseAdmin.from("newsletter_subscribers").upsert({
-        email,
-        status: "pending",
-        token_hash: hash(token),
-        consent_at: now,
-        requested_at: now,
-        confirmed_at: null,
-        synced_at: null,
+      const configuredLimit = Number(process.env["NEWSLETTER_DAILY_LIMIT"] ?? 50);
+      const limit = Number.isInteger(configuredLimit) && configuredLimit > 0
+        ? Math.min(configuredLimit, 10000)
+        : 50;
+      const { data: accepted, error } = await supabaseAdmin.rpc("claim_newsletter_confirmation", {
+        p_email: email,
+        p_hash: hash(token),
+        p_limit: limit,
       });
-      if (saveError) throw saveError;
+      if (error) throw error;
+      if (!accepted) return json(generic);
       const link = new URL("/api/newsletter/confirm", site);
       link.searchParams.set("token", token);
       await resend("/emails", {

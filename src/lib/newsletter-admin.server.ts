@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { campaignHtml } from "./campaign-content";
+import { claimQuota } from "./traffic-quota.server";
 
 const reply = (message: string, status = 200) =>
   Response.json({ message }, { status, headers: { "Cache-Control": "no-store" } });
@@ -35,6 +36,8 @@ export async function serveNewsletterAdmin(request: Request) {
     const test = input["action"] === "test";
     if (!test && input["action"] !== "draft") return reply("Invalid action.", 400);
     if (test && !data.user.email) return reply("Your account has no email.", 400);
+    if (!(await claimQuota(`admin-${test ? "test" : "draft"}:${data.user.id}`, test ? 5 : 10)))
+      return reply("Hourly limit reached. Try again later.", 429);
     const payload = test
       ? {
           from,

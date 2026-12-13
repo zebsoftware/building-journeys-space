@@ -111,7 +111,11 @@ export async function fetchBookmarkedPosts(userId: string) {
 }
 
 export async function incrementViews(slug: string) {
-  await supabase.rpc("increment_post_views", { _slug: slug });
+  await fetch("/api/traffic/view", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ slug }),
+  }).catch(() => undefined);
 }
 
 export async function setReaction(
