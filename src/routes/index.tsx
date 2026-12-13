@@ -7,7 +7,14 @@ import { Newsletter } from "@/components/site/Newsletter";
 import { PostCard, PostRowItem } from "@/components/site/PostCard";
 import { editorialCategories, useEditorialSettings, DEFAULT_EDITORIAL } from "@/lib/editorial";
 import { loadPublicHome } from "@/lib/public-home.functions";
-import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, SITE_LOGO, publisher, websiteStructuredData } from "@/lib/seo";
+import {
+  SITE_TITLE,
+  SITE_DESCRIPTION,
+  SITE_URL,
+  SITE_LOGO,
+  publisher,
+  websiteStructuredData,
+} from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
