@@ -69,9 +69,10 @@ export async function serveNewsletter(request: Request): Promise<Response> {
       if (visitor && !(await claimQuota(`subscribe:${visitor}`, 3))) return json(generic);
       const token = randomBytes(32).toString("hex");
       const configuredLimit = Number(process.env["NEWSLETTER_DAILY_LIMIT"] ?? 50);
-      const limit = Number.isInteger(configuredLimit) && configuredLimit > 0
-        ? Math.min(configuredLimit, 10000)
-        : 50;
+      const limit =
+        Number.isInteger(configuredLimit) && configuredLimit > 0
+          ? Math.min(configuredLimit, 10000)
+          : 50;
       const { data: accepted, error } = await supabaseAdmin.rpc("claim_newsletter_confirmation", {
         p_email: email,
         p_hash: hash(token),

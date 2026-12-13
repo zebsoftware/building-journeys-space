@@ -10,7 +10,9 @@ export function visitorKey(request: Request) {
   const ip = process.env["VERCEL"] === "1" ? request.headers.get("x-vercel-forwarded-for") : null;
   const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"];
   if (!ip || !secret || ip.length > 128) return null;
-  return createHmac("sha256", secret).update("founder-traffic:" + ip).digest("hex");
+  return createHmac("sha256", secret)
+    .update("founder-traffic:" + ip)
+    .digest("hex");
 }
 
 export async function claimQuota(scope: string, limit: number) {
