@@ -86,6 +86,10 @@ export default {
   async fetch(request: Request) {
     try {
       const { pathname, hostname } = new URL(request.url);
+      if (pathname === "/api/traffic/view") {
+        const { serveView } = await import("./lib/traffic-quota.server");
+        return await serveView(request);
+      }
       if (pathname === "/api/newsletter/admin") {
         const { serveNewsletterAdmin } = await import("./lib/newsletter-admin.server");
         return await serveNewsletterAdmin(request);
