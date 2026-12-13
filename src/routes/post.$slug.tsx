@@ -20,6 +20,7 @@ import { compactNumber, excerptFrom, formatDate, timeAgo } from "@/lib/format";
 import { coverFor } from "@/lib/post-images";
 import { fetchPostBySlug, fetchPosts } from "@/lib/posts";
 import { loadPublicArticle } from "@/lib/public-article.functions";
+import { pageTitle, publisher } from "@/lib/seo";
 import {
   addComment,
   deleteComment,
@@ -48,12 +49,12 @@ export const Route = createFileRoute("/post/$slug")({
     const title = post?.title ?? params.slug.replace(/-/g, " ");
     const description = post
       ? excerptFrom(post.subtitle || post.content, 160)
-      : "Read this original story on The Founder.";
+      : "Read this original story on The Founder Blogs.";
     const image = post ? socialImageUrl(coverFor(post), url) : null;
 
     return {
       meta: [
-        { title: `${title} — The Founder` },
+        { title: pageTitle(title) },
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
@@ -81,6 +82,9 @@ export const Route = createFileRoute("/post/$slug")({
                 headline: title,
                 description,
                 mainEntityOfPage: url,
+                publisher,
+                articleSection: categoryLabel(post.category),
+                inLanguage: "en",
                 datePublished: post.published_at ?? post.created_at,
                 ...(image ? { image: [image] } : {}),
                 ...(post.author?.display_name
