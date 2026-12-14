@@ -10,6 +10,9 @@ export const publicPaths = [
   "/journeys",
   "/business",
   "/people",
+  "/about",
+  "/contribute",
+  "/series",
 ] as const;
 export function articleUrl(slug: string) {
   return SITE_ORIGIN + "/post/" + encodeURIComponent(slug);

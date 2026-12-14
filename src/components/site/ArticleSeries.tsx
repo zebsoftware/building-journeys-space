@@ -30,6 +30,9 @@ export function ArticleSeries({ post }: { post: PostRow }) {
       <p className="text-xs uppercase tracking-widest text-ember">Article series</p>
       <h2 className="mt-2 font-display text-2xl">{post.series_title}</h2>
       <p className="mt-2 text-sm text-inksoft">Part {post.series_part}</p>
+      <Link to="/series" className="mt-2 inline-block text-sm underline-link">
+        Explore all series
+      </Link>
       {isError && <p className="mt-3 text-sm text-inksoft">Series could not load.</p>}
       <ol className="mt-4 divide-y divide-line">
         {data?.map((item) => (

@@ -27,7 +27,7 @@ export function Header() {
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-2 px-3 sm:gap-6 sm:px-6">
         <Link
           to="/"
-          className="flex shrink-0 items-center gap-1.5 font-display text-base sm:gap-2.5 sm:text-xl font-medium tracking-tight"
+          className="flex shrink-0 items-center gap-1.5 font-display text-sm sm:gap-2.5 sm:text-xl font-medium tracking-tight"
         >
           <img
             src="/founder-logo.png"
@@ -36,7 +36,7 @@ export function Header() {
             height={40}
             className="size-8 rounded-sm object-contain sm:size-10"
           />
-          <span>The Founder</span>
+          <span>The Founder Blogs</span>
         </Link>
 
         <nav

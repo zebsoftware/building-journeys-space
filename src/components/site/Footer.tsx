@@ -13,6 +13,7 @@ function TikTokIcon({ className }: { className?: string }) {
 
 const INFORMATION_LINKS = [
   { label: "About", to: "/about" },
+  { label: "Contributor guidelines", to: "/contribute" },
   { label: "Contact", to: "/contact" },
   { label: "Privacy", to: "/privacy" },
   { label: "Terms", to: "/terms" },
@@ -27,6 +28,7 @@ export function Footer() {
   const categories = useEditorialCategories();
   const quickLinks = [
     { label: "Home", to: "/" as const },
+    { label: "Article series", to: "/series" as const },
     ...categories.map((category) => ({ label: category.shortLabel, to: category.path })),
   ];
   return (
@@ -39,7 +41,7 @@ export function Footer() {
               to="/"
               className="font-display text-2xl font-medium tracking-tight text-foreground"
             >
-              The Founder
+              The Founder Blogs
             </Link>
             <p className="mt-3 max-w-[30ch] text-sm leading-relaxed text-inksoft">
               Everyone has a story worth sharing.
@@ -96,7 +98,7 @@ export function Footer() {
 
       <div className="border-t border-line">
         <div className="mx-auto max-w-[1200px] px-6 py-3 text-center text-[11px] text-inksoft">
-          © {new Date().getFullYear()} The Founder. All rights reserved.
+          © {new Date().getFullYear()} The Founder Blogs. All rights reserved.
         </div>
       </div>
     </footer>

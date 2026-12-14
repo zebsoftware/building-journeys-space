@@ -4,13 +4,13 @@ import { Heart, MessageCircle } from "lucide-react";
 import { PostImage } from "@/components/site/PostImage";
 import { InitialAvatar } from "@/components/site/InitialAvatar";
 import { categoryLabel } from "@/lib/categories";
-import { compactNumber, timeAgo } from "@/lib/format";
+import { compactNumber, formatDate } from "@/lib/format";
 import { coverFor } from "@/lib/post-images";
 import type { PostSummary } from "@/lib/posts";
 
 function Meta({ post }: { post: PostSummary }) {
   return (
-    <div className="flex items-center gap-3 text-xs text-inksoft">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-inksoft">
       <InitialAvatar
         name={post.author?.display_name ?? "Anonymous"}
         url={post.author?.avatar_url}
@@ -18,8 +18,8 @@ function Meta({ post }: { post: PostSummary }) {
       />
       <span className="text-ink">{post.author?.display_name ?? "Anonymous"}</span>
       <span aria-hidden>·</span>
-      <time dateTime={post.published_at ?? post.created_at} suppressHydrationWarning>
-        {timeAgo(post.published_at ?? post.created_at)}
+      <time dateTime={post.published_at ?? post.created_at}>
+        {formatDate(post.published_at ?? post.created_at)}
       </time>
       <span aria-hidden>·</span>
       <span>{post.read_minutes} min</span>

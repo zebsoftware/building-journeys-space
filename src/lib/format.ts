@@ -1,31 +1,32 @@
 export function timeAgo(input: string | null | undefined): string {
   if (!input) return "";
   const then = new Date(input).getTime();
+  if (!Number.isFinite(then)) return "";
   const seconds = Math.max(1, Math.floor((Date.now() - then) / 1000));
-  const units: [number, string][] = [
-    [60, "second"],
-    [3600, "minute"],
-    [86400, "hour"],
-    [604800, "day"],
-    [2629800, "week"],
-    [31557600, "month"],
-  ];
   if (seconds < 60) return "just now";
-  for (let i = 1; i < units.length; i++) {
-    const [limit] = units[i]!;
-    if (seconds < limit) {
-      const [prevLimit, name] = units[i - 1]!;
-      const value = Math.floor(seconds / prevLimit);
+  const units: [number, string][] = [
+    [31557600, "year"],
+    [2629800, "month"],
+    [604800, "week"],
+    [86400, "day"],
+    [3600, "hour"],
+    [60, "minute"],
+  ];
+  for (const [duration, name] of units) {
+    if (seconds >= duration) {
+      const value = Math.floor(seconds / duration);
       return `${value} ${name}${value === 1 ? "" : "s"} ago`;
     }
   }
-  const years = Math.floor(seconds / 31557600);
-  return `${years} year${years === 1 ? "" : "s"} ago`;
+  return "just now";
 }
 
 export function formatDate(input: string | null | undefined): string {
   if (!input) return "";
-  return new Date(input).toLocaleDateString(undefined, {
+  const date = new Date(input);
+  if (!Number.isFinite(date.getTime())) return "";
+  return date.toLocaleDateString("en-US", {
+    timeZone: "UTC",
     year: "numeric",
     month: "long",
     day: "numeric",

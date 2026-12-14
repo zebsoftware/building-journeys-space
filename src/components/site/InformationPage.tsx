@@ -6,9 +6,9 @@ export function informationHead(title: string, description: string, path: string
   const url = `https://thefounderblogs.com${path}`;
   return {
     meta: [
-      { title: `${title} — The Founder` },
+      { title: `${title} | The Founder Blogs` },
       { name: "description", content: description },
-      { property: "og:title", content: title },
+      { property: "og:title", content: `${title} | The Founder Blogs` },
       { property: "og:description", content: description },
       { property: "og:url", content: url },
     ],
@@ -68,6 +68,15 @@ export function PolicyLinks({ writing = false }: { writing?: boolean }) {
         Privacy Policy
       </Link>
       .{writing ? " Published posts and uploaded images may be publicly accessible." : ""}
+      {writing && (
+        <>
+          {" Read our "}
+          <Link to="/contribute" className="underline-link text-foreground">
+            contributor guidelines
+          </Link>
+          .
+        </>
+      )}
     </p>
   );
 }
