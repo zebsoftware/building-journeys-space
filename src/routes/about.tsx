@@ -25,8 +25,8 @@ function AboutPage() {
         <div className="space-y-4 leading-relaxed text-inksoft">
           <p>
             We believe unfinished ideas, ordinary experiences and difficult lessons deserve a place
-            alongside accomplishments. The Founder Blogs gives people room to share what they are building
-            and what they are becoming.
+            alongside accomplishments. The Founder Blogs gives people room to share what they are
+            building and what they are becoming.
           </p>
           <p>
             Read across life and stories, learning and growth, ideas and perspectives, and people

@@ -41,16 +41,16 @@ function ContributePage() {
       </PolicySection>
       <PolicySection title="Prepare your story">
         <p>
-          Choose a clear title, an engaging opening and a meaningful ending. A typical story may
-          be 600 to 1,200 words, but substance matters more than length. Add a relevant cover,
-          category and focused tags. Check the preview before publishing.
+          Choose a clear title, an engaging opening and a meaningful ending. A typical story may be
+          600 to 1,200 words, but substance matters more than length. Add a relevant cover, category
+          and focused tags. Check the preview before publishing.
         </p>
       </PolicySection>
       <PolicySection title="Publishing and ownership">
         <p>
           Sign in, create a draft, review it and publish when ready. Community posts are subject to
-          moderation under our terms. You retain ownership of your original work; see our terms
-          for details. Publication does not guarantee payment or promotion.
+          moderation under our terms. You retain ownership of your original work; see our terms for
+          details. Publication does not guarantee payment or promotion.
         </p>
       </PolicySection>
       <div className="mt-8 flex flex-wrap gap-4">
