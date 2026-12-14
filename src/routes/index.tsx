@@ -84,6 +84,9 @@ function Index() {
               Share your story
             </Link>
           </div>
+          <Link to="/series" className="mt-5 inline-block text-sm underline-link text-inksoft">
+            Explore article series
+          </Link>
           <p className="mt-8 text-xs uppercase tracking-[0.2em] text-inksoft">
             Read. Discover. Question. Grow.
           </p>
