@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Facebook, Instagram, Twitter } from "lucide-react";
+import { Instagram } from "lucide-react";
+import { socialProfiles } from "@/lib/social-profiles";
 import { useEditorialCategories } from "@/lib/editorial";
 
 function TikTokIcon({ className }: { className?: string }) {
@@ -17,12 +18,9 @@ const INFORMATION_LINKS = [
   { label: "Terms", to: "/terms" },
 ] as const;
 
-// Add your real social profile URLs here later.
 const SOCIALS = [
-  { label: "X", href: "", Icon: Twitter },
-  { label: "Instagram", href: "", Icon: Instagram },
-  { label: "Facebook", href: "", Icon: Facebook },
-  { label: "TikTok", href: "", Icon: TikTokIcon },
+  { label: "Instagram", href: socialProfiles.instagram, Icon: Instagram },
+  { label: "TikTok", href: socialProfiles.tiktok, Icon: TikTokIcon },
 ];
 
 export function Footer() {
@@ -75,19 +73,21 @@ export function Footer() {
             ))}
           </nav>
 
-          {/* Small social icons */}
-          <div className="col-span-2 flex items-center gap-3 empty:hidden sm:col-span-3">
-            {SOCIALS.filter(({ href }) => Boolean(href)).map(({ label, href, Icon }) => (
+          {/* Official social profiles */}
+          <div className="col-span-2 flex flex-wrap items-center gap-3 sm:col-span-3">
+            <span className="text-xs uppercase tracking-[0.15em] text-inksoft">Follow us</span>
+            {SOCIALS.map(({ label, href, Icon }) => (
               <a
                 key={label}
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={label}
+                aria-label={`Follow The Founder Blogs on ${label} (opens in a new tab)`}
                 title={label}
-                className="text-inksoft transition-colors hover:text-foreground"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm text-inksoft transition-colors hover:bg-muted hover:text-foreground"
               >
-                <Icon className="size-[16px]" />
+                <Icon className="size-4" aria-hidden="true" />
+                {label}
               </a>
             ))}
           </div>

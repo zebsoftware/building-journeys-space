@@ -1,4 +1,5 @@
 import { safeWebUrl } from "./safe-url";
+import { socialProfiles } from "./social-profiles";
 export const SITE_ORIGIN = "https://thefounderblogs.com";
 export const publicPaths = [
   "/",
@@ -101,6 +102,7 @@ export const publisher = {
   name: SITE_NAME,
   url: SITE_URL,
   logo: { "@type": "ImageObject", url: SITE_LOGO },
+  sameAs: Object.values(socialProfiles),
 };
 
 export function pageTitle(title: string) {
