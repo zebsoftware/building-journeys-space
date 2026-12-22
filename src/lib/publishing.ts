@@ -69,6 +69,7 @@ export const writingPrompts: Record<CategorySlug, string[]> = {
     "Lessons and sources",
   ],
   people: ["Early life", "Challenges and turning points", "Achievements", "Lessons and sources"],
+  technology: ["The problem or breakthrough", "How it works", "Real-world impact and limitations", "Lessons and credible sources"],
 };
 export function draftKey(userId: string, postId?: string): string {
   return "founder:draft:v1:" + userId + ":" + (postId ?? "new");

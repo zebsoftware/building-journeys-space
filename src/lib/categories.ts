@@ -1,5 +1,5 @@
 export type CategorySlug =
-  "stories" | "learning" | "creativity" | "ideas" | "journeys" | "business" | "people";
+  "stories" | "learning" | "creativity" | "ideas" | "journeys" | "business" | "people" | "technology";
 
 export type CategoryMeta = {
   slug: CategorySlug;
@@ -145,6 +145,26 @@ export const CATEGORIES: CategoryMeta[] = [
       "Innovators",
       "Historical Figures",
       "Unsung Heroes",
+    ],
+  },
+  {
+    slug: "technology",
+    index: "08",
+    label: "Technology & Innovation",
+    shortLabel: "Technology",
+    tagline: "Explore the ideas and tools shaping tomorrow.",
+    path: "/technology",
+    blurb:
+      "Artificial intelligence, emerging technologies, robotics, inventions, scientific breakthroughs and the people building them.",
+    topics: [
+      "Artificial Intelligence",
+      "Robotics",
+      "Software",
+      "Technology Companies",
+      "Inventions",
+      "Science",
+      "Emerging Technology",
+      "Future of Work",
     ],
   },
 ];

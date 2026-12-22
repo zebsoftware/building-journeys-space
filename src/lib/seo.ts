@@ -10,6 +10,7 @@ export const publicPaths = [
   "/journeys",
   "/business",
   "/people",
+  "/technology",
   "/about",
   "/contribute",
   "/series",
