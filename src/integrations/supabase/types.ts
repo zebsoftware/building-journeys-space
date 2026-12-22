@@ -423,7 +423,14 @@ export type Database = {
     Enums: {
       app_role: "admin" | "moderator" | "user";
       post_category:
-        "stories" | "journeys" | "ideas" | "creativity" | "learning" | "business" | "people" | "technology";
+        | "stories"
+        | "journeys"
+        | "ideas"
+        | "creativity"
+        | "learning"
+        | "business"
+        | "people"
+        | "technology";
       post_status: "draft" | "published";
     };
     CompositeTypes: {

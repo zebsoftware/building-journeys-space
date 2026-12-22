@@ -1,5 +1,12 @@
 export type CategorySlug =
-  "stories" | "learning" | "creativity" | "ideas" | "journeys" | "business" | "people" | "technology";
+  | "stories"
+  | "learning"
+  | "creativity"
+  | "ideas"
+  | "journeys"
+  | "business"
+  | "people"
+  | "technology";
 
 export type CategoryMeta = {
   slug: CategorySlug;
