@@ -134,7 +134,12 @@ function parseSafeHtml(html: string): ReactNode {
       const href = safeUrl(element.getAttribute("href") ?? "");
 
       return href ? (
-        <a key={key} href={href} rel={href.startsWith("/") ? undefined : "noopener noreferrer"} target={href.startsWith("/") ? undefined : "_blank"}>
+        <a
+          key={key}
+          href={href}
+          rel={href.startsWith("/") ? undefined : "noopener noreferrer"}
+          target={href.startsWith("/") ? undefined : "_blank"}
+        >
           {children}
         </a>
       ) : (
