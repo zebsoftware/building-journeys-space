@@ -34,7 +34,7 @@ export function PostImage({ src, variant = "card", sizes, ...props }: Props) {
       decoding="async"
       {...props}
       ref={imageRef}
-      src={optimized ? optimizedImageUrl(src, candidates[0]) : src}
+      src={optimized ? optimizedImageUrl(src, variant === "article" ? 1200 : candidates[0]) : src}
       srcSet={
         optimized
           ? candidates.map((w) => `${optimizedImageUrl(src, w)} ${w}w`).join(", ")
