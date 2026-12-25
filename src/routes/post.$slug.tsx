@@ -47,9 +47,10 @@ export const Route = createFileRoute("/post/$slug")({
     const post = loaderData?.post;
     const url = `https://thefounderblogs.com/post/${encodeURIComponent(params.slug)}`;
     const title = post?.title ?? params.slug.replace(/-/g, " ");
-    const seoTitle = params.slug === "why-their-failure-feels-like-our-victory"
-      ? `${title}: The Psychology of Schadenfreude`
-      : title;
+    const seoTitle =
+      params.slug === "why-their-failure-feels-like-our-victory"
+        ? `${title}: The Psychology of Schadenfreude`
+        : title;
     const description = post
       ? excerptFrom(post.subtitle || post.content, 160)
       : "Read this original story on The Founder Blogs.";
@@ -266,7 +267,9 @@ function PostPage() {
           <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-inksoft">
             <span>{post.author?.display_name ?? "Anonymous"}</span>
             <span aria-hidden="true">·</span>
-            <time dateTime={post.published_at ?? post.created_at}>{formatDate(post.published_at ?? post.created_at)}</time>
+            <time dateTime={post.published_at ?? post.created_at}>
+              {formatDate(post.published_at ?? post.created_at)}
+            </time>
             <span aria-hidden="true">·</span>
             <span>{post.read_minutes} min read</span>
           </p>
@@ -359,7 +362,11 @@ function PostPage() {
           {cover ? (
             <PostImage
               src={cover}
-              alt={post.slug === "why-their-failure-feels-like-our-victory" ? "Split portrait showing a warm smiling half and a grey distressed half, illustrating schadenfreude" : post.title}
+              alt={
+                post.slug === "why-their-failure-feels-like-our-victory"
+                  ? "Split portrait showing a warm smiling half and a grey distressed half, illustrating schadenfreude"
+                  : post.title
+              }
               variant="article"
               sizes="(min-width: 760px) 712px, calc(100vw - 48px)"
               fetchPriority="high"
