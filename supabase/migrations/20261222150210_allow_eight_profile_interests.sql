@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles DROP CONSTRAINT profile_interest_limit, ADD CONSTRAINT profile_interest_limit CHECK (cardinality(interests) <= 8 AND array_position(interests, NULL::public.post_category) IS NULL);

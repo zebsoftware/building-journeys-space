@@ -5,6 +5,7 @@ test("canonical URLs and XML escaping", () => {
   expect(xmlEscape("a&<b>")).toBe("a&amp;&lt;b&gt;");
   expect(sitemapXml([{ slug: "hello", updated_at: "2026-01-01" }])).toContain("/post/hello");
   expect(sitemapXml([])).toContain("/business");
+  expect(sitemapXml([])).toContain("/technology");
 });
 test("article metadata rejects unsafe image URLs", () => {
   const meta = articleMetadata({

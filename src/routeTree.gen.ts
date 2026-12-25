@@ -41,6 +41,14 @@ const PeopleRoute = PeopleRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 
+import { Route as TechnologyRouteImport } from './routes/technology'
+
+const TechnologyRoute = TechnologyRouteImport.update({
+  id: '/technology',
+  path: '/technology',
+  getParentRoute: () => rootRouteImport,
+} as any)
+
 import { Route as AboutRouteImport } from './routes/about'
 
 const AboutRoute = AboutRouteImport.update({
@@ -193,6 +201,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/business': typeof BusinessRoute
   '/people': typeof PeopleRoute
+  '/technology': typeof TechnologyRoute
   '/stories': typeof StoriesRoute
   '/write': typeof WriteRoute
   '/edit/$id': typeof EditIdRoute
@@ -219,6 +228,7 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/business': typeof BusinessRoute
   '/people': typeof PeopleRoute
+  '/technology': typeof TechnologyRoute
   '/stories': typeof StoriesRoute
   '/write': typeof WriteRoute
   '/edit/$id': typeof EditIdRoute
@@ -246,6 +256,7 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/business': typeof BusinessRoute
   '/people': typeof PeopleRoute
+  '/technology': typeof TechnologyRoute
   '/stories': typeof StoriesRoute
   '/write': typeof WriteRoute
   '/edit/$id': typeof EditIdRoute
@@ -274,6 +285,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/business'
     | '/people'
+    | '/technology'
     | '/stories'
     | '/write'
     | '/edit/$id'
@@ -300,6 +312,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/business'
     | '/people'
+    | '/technology'
     | '/stories'
     | '/write'
     | '/edit/$id'
@@ -326,6 +339,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/business'
     | '/people'
+    | '/technology'
     | '/stories'
     | '/write'
     | '/edit/$id'
@@ -353,6 +367,7 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   BusinessRoute: typeof BusinessRoute
   PeopleRoute: typeof PeopleRoute
+  TechnologyRoute: typeof TechnologyRoute
   StoriesRoute: typeof StoriesRoute
   WriteRoute: typeof WriteRoute
   EditIdRoute: typeof EditIdRoute
@@ -495,6 +510,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PeopleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/technology': {
+      id: '/technology'
+      path: '/technology'
+      fullPath: '/technology'
+      preLoaderRoute: typeof TechnologyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stories': {
       id: '/stories'
       path: '/stories'
@@ -553,6 +575,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   BusinessRoute: BusinessRoute,
   PeopleRoute: PeopleRoute,
+  TechnologyRoute: TechnologyRoute,
   StoriesRoute: StoriesRoute,
   WriteRoute: WriteRoute,
   EditIdRoute: EditIdRoute,

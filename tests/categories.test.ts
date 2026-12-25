@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { CATEGORIES, CATEGORY_BY_SLUG, categoryLabel } from "../src/lib/categories";
-test("seven unique categories retain legacy identifiers and routes", () => {
-  expect(CATEGORIES).toHaveLength(7);
-  expect(new Set(CATEGORIES.map((c) => c.slug)).size).toBe(7);
+test("eight unique categories retain legacy identifiers and routes", () => {
+  expect(CATEGORIES).toHaveLength(8);
+  expect(new Set(CATEGORIES.map((c) => c.slug)).size).toBe(8);
   expect(CATEGORIES.map((c) => c.slug)).toEqual([
     "stories",
     "learning",
@@ -11,6 +11,7 @@ test("seven unique categories retain legacy identifiers and routes", () => {
     "journeys",
     "business",
     "people",
+    "technology",
   ]);
   for (const c of CATEGORIES) {
     expect(c.path).toBe("/" + c.slug);
