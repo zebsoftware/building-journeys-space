@@ -292,8 +292,21 @@
     text-underline-offset: 3px;
   }
   & img {
+    display: block;
+    width: 100%;
+    height: auto;
     border-radius: var(--radius);
     margin-block: 1.6em;
+  }
+  & img + p:has(> em:only-child) {
+    font-size: 0.875rem;
+    color: var(--color-inksoft);
+    margin-top: -1.3em;
+    line-height: 1.6;
+  }
+  & hr {
+    margin-block: 2.5rem 1.5rem;
+    border-color: var(--color-line);
   }
   & strong {
     color: var(--color-foreground);

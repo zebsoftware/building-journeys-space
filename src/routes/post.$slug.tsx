@@ -47,6 +47,10 @@ export const Route = createFileRoute("/post/$slug")({
     const post = loaderData?.post;
     const url = `https://thefounderblogs.com/post/${encodeURIComponent(params.slug)}`;
     const title = post?.title ?? params.slug.replace(/-/g, " ");
+    const seoTitle =
+      params.slug === "why-their-failure-feels-like-our-victory"
+        ? `${title}: The Psychology of Schadenfreude`
+        : title;
     const description = post
       ? excerptFrom(post.subtitle || post.content, 160)
       : "Read this original story on The Founder Blogs.";
@@ -54,7 +58,7 @@ export const Route = createFileRoute("/post/$slug")({
 
     return {
       meta: [
-        { title: pageTitle(title) },
+        { title: pageTitle(seoTitle) },
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
@@ -260,6 +264,15 @@ function PostPage() {
             <p className="mt-5 text-xl leading-relaxed text-inksoft">{post.subtitle}</p>
           ) : null}
 
+          <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-inksoft">
+            <span>{post.author?.display_name ?? "Anonymous"}</span>
+            <span aria-hidden="true">·</span>
+            <time dateTime={post.published_at ?? post.created_at}>
+              {formatDate(post.published_at ?? post.created_at)}
+            </time>
+            <span aria-hidden="true">·</span>
+            <span>{post.read_minutes} min read</span>
+          </p>
           <div className="mt-8 flex flex-wrap items-center gap-4 border-y border-line py-5">
             <div className="flex w-full flex-wrap items-center justify-end gap-2">
               {canEdit ? (
@@ -349,11 +362,15 @@ function PostPage() {
           {cover ? (
             <PostImage
               src={cover}
-              alt={post.title}
+              alt={
+                post.slug === "why-their-failure-feels-like-our-victory"
+                  ? "Split portrait showing a warm smiling half and a grey distressed half, illustrating schadenfreude"
+                  : post.title
+              }
               variant="article"
               sizes="(min-width: 760px) 712px, calc(100vw - 48px)"
               fetchPriority="high"
-              className="mt-10 w-full rounded-xl object-cover"
+              className="mt-10 aspect-video w-full rounded-xl bg-muted object-cover object-center"
             />
           ) : null}
 
@@ -390,7 +407,7 @@ function PostPage() {
               aria-label="React to this article"
               className="mt-12 rounded-2xl border border-line bg-card p-5 sm:p-7"
             >
-              <h2 className="font-display text-xl">How did this make you feel?</h2>
+              <p className="font-display text-xl">How did this make you feel?</p>
               <p className="mt-2 text-xs text-inksoft">
                 Choose one reaction. Select it again to remove it.
               </p>
