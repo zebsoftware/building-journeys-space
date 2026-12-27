@@ -33,6 +33,7 @@ export type PostRow = {
   like_count: number;
   comment_count: number;
   published_at: string | null;
+  content_updated_at?: string | null;
   created_at: string;
   author_id: string;
   author?: Author | null;

@@ -1,5 +1,6 @@
 import { PostImage } from "@/components/site/PostImage";
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
+import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 
 /**
  * Safely render untrusted blog HTML.
@@ -90,28 +91,26 @@ function safeUrl(raw: string, image = false): string | undefined {
 function parseSafeHtml(html: string): ReactNode {
   if (html.length > MAX_HTML_LENGTH) return "This article exceeds the display limit.";
 
-  // Template contents stay inert, including resources in nodes we discard.
-  const template = document.createElement("template");
-  template.innerHTML = html;
+  // parse5 uses the same HTML parsing rules on server and client; no browser DOM or effects.
+  const fragment = parseFragment(html);
 
   let remaining = MAX_NODES;
 
-  const render = (node: Node, key: number, depth: number): ReactNode => {
+  const render = (
+    node: DefaultTreeAdapterTypes.ChildNode,
+    key: number,
+    depth: number,
+  ): ReactNode => {
     if (remaining-- <= 0 || depth > MAX_DEPTH) {
       return null;
     }
 
-    if (node.nodeType === Node.TEXT_NODE) {
-      return node.textContent;
-    }
-
-    if (node.nodeType !== Node.ELEMENT_NODE) {
-      return null;
-    }
-
-    const element = node as Element;
+    if (node.nodeName === "#text" && "value" in node) return node.value;
+    if (!("tagName" in node)) return null;
+    const element = node;
     if (element.namespaceURI !== "http://www.w3.org/1999/xhtml") return null;
     const tag = element.tagName.toLowerCase();
+    const attribute = (name: string) => element.attrs.find((attr) => attr.name === name)?.value;
 
     // Completely remove dangerous elements and their children.
     if (DROP_CONTENTS.has(tag)) {
@@ -126,12 +125,12 @@ function parseSafeHtml(html: string): ReactNode {
 
     // Unknown elements cannot retain attributes.
     if (!ALLOWED.has(tag)) {
-      return <span key={key}>{children}</span>;
+      return <Fragment key={key}>{children}</Fragment>;
     }
 
     // Render only safe hyperlinks.
     if (tag === "a") {
-      const href = safeUrl(element.getAttribute("href") ?? "");
+      const href = safeUrl(attribute("href") ?? "");
 
       return href ? (
         <a
@@ -149,7 +148,7 @@ function parseSafeHtml(html: string): ReactNode {
 
     // Render only images with validated URLs.
     if (tag === "img") {
-      const src = safeUrl(element.getAttribute("src") ?? "", true);
+      const src = safeUrl(attribute("src") ?? "", true);
 
       return src ? (
         <PostImage
@@ -157,7 +156,7 @@ function parseSafeHtml(html: string): ReactNode {
           variant="article"
           sizes="(min-width: 800px) 760px, 94vw"
           src={src}
-          alt={(element.getAttribute("alt") ?? "").slice(0, 200)}
+          alt={(attribute("alt") ?? "").slice(0, 200)}
           className="block h-auto w-full"
           loading="lazy"
           referrerPolicy="no-referrer"
@@ -171,23 +170,18 @@ function parseSafeHtml(html: string): ReactNode {
     return <Tag key={key}>{children}</Tag>;
   };
 
-  const renderChildren = (nodes: NodeListOf<ChildNode>, depth: number) => {
+  const renderChildren = (nodes: DefaultTreeAdapterTypes.ChildNode[], depth: number) => {
     const children: ReactNode[] = [];
-    for (let index = 0; index < nodes.length && remaining > 0; index++) {
-      children.push(render(nodes.item(index), index, depth));
+    for (const [index, node] of nodes.entries()) {
+      if (remaining <= 0) break;
+      children.push(render(node, index, depth));
     }
     return children;
   };
 
-  return renderChildren(template.content.childNodes, 0);
+  return renderChildren(fragment.childNodes, 0);
 }
 
 export function SafeArticle({ html }: { html: string }) {
-  const [content, setContent] = useState<ReactNode>(null);
-
-  useEffect(() => {
-    setContent(parseSafeHtml(html));
-  }, [html]);
-
-  return <div className="article-body mt-8">{content}</div>;
+  return <div className="article-body mt-8">{parseSafeHtml(html)}</div>;
 }

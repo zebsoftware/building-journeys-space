@@ -4,6 +4,8 @@ import { cspNonce } from "./lib/csp-nonce.server";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { serveSitemap } from "./lib/sitemap.server";
+import { documentSeo } from "./lib/seo-response.server";
+import { privatePage, type DocumentSeo } from "./lib/seo-policy";
 
 type ServerEntry = {
   fetch: (request: Request) => Promise<Response> | Response;
@@ -108,20 +110,28 @@ export default {
       const production = productionHosts.has(hostname);
       const protect = !import.meta.env.DEV && (production || process.env["VERCEL"] === "1");
       const nonce = protect ? crypto.randomUUID() : undefined;
+      const seo: DocumentSeo = { path: pathname.replace(/\/$/, "") || "/" };
       const response = await normalizeCatastrophicSsrResponse(
-        nonce
-          ? await cspNonce.run(nonce, () => handler.fetch(request))
-          : await handler.fetch(request),
+        await documentSeo.run(seo, () =>
+          nonce ? cspNonce.run(nonce, () => handler.fetch(request)) : handler.fetch(request),
+        ),
       );
-      if (!nonce || !response.headers.get("content-type")?.includes("text/html")) return response;
+      if (!response.headers.get("content-type")?.includes("text/html")) return response;
 
       const secured = new Headers(response.headers);
-      secured.set("Content-Security-Policy", csp(nonce));
-      secured.set("Cache-Control", "private, no-store");
-      if (production) secured.set("Cross-Origin-Opener-Policy", "same-origin");
-      return new Response(response.body, {
-        status: response.status,
-        statusText: response.statusText,
+      const status = response.status === 200 ? (seo.status ?? 200) : response.status;
+      if (nonce) {
+        secured.set("Content-Security-Policy", csp(nonce));
+        secured.set("Cache-Control", "private, no-store");
+        if (production) secured.set("Cross-Origin-Opener-Policy", "same-origin");
+      }
+      if (status < 500 && (seo.noindex || privatePage(pathname) || status >= 400))
+        secured.set("X-Robots-Tag", "noindex, follow");
+      if (status === 503) secured.set("Retry-After", "60");
+      if (status >= 400 || seo.noindex || privatePage(pathname))
+        secured.set("Cache-Control", "no-store");
+      return new Response(request.method === "HEAD" ? null : response.body, {
+        status,
         headers: secured,
       });
     } catch (error) {

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Container, SiteLayout } from "@/components/site/SiteLayout";
 import { CreativityCard, JourneyCard, PostRowItem } from "@/components/site/PostCard";
 import { CATEGORY_BY_SLUG, LAUNCH_CATEGORIES, type CategorySlug } from "@/lib/categories";
-import { fetchPosts, type Sort } from "@/lib/posts";
+import { fetchPosts, type PostSummary, type Sort } from "@/lib/posts";
 
 const SORTS: { key: Sort; label: string }[] = [
   { key: "latest", label: "Latest" },
@@ -12,7 +12,13 @@ const SORTS: { key: Sort; label: string }[] = [
   { key: "discussed", label: "Most discussed" },
 ];
 
-export function CategoryPage({ slug }: { slug: CategorySlug }) {
+export function CategoryPage({
+  slug,
+  initialPosts,
+}: {
+  slug: CategorySlug;
+  initialPosts?: PostSummary[] | null;
+}) {
   const meta =
     LAUNCH_CATEGORIES.find((category) => category.slug === slug) ?? CATEGORY_BY_SLUG[slug];
   const [sort, setSort] = useState<Sort>("latest");
@@ -22,6 +28,9 @@ export function CategoryPage({ slug }: { slug: CategorySlug }) {
     useInfiniteQuery({
       queryKey: ["posts", slug, sort, topic],
       initialPageParam: 0,
+      ...(sort === "latest" && !topic && initialPosts
+        ? { initialData: { pages: [initialPosts], pageParams: [0] } }
+        : {}),
       queryFn: ({ pageParam }) =>
         fetchPosts({ category: slug, sort, search: topic, limit: 30, offset: pageParam }),
       getNextPageParam: (last, pages) => (last.length === 30 ? pages.length * 30 : undefined),
