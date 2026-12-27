@@ -10,12 +10,12 @@ import { useEditorialCategories } from "@/lib/editorial";
 import { fetchPosts, type PostSummary } from "@/lib/posts";
 
 export const Route = createFileRoute("/search")({
-  validateSearch: (search: Record<string, unknown>): { tag?: string } => ({
-    tag:
-      typeof search.tag === "string" && /^[\p{L}\p{N} &.-]{1,120}$/u.test(search.tag.trim())
-        ? search.tag.trim()
-        : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { tag?: string } => {
+    const tag = search["tag"];
+    return typeof tag === "string" && /^[\p{L}\p{N} &.-]{1,120}$/u.test(tag.trim())
+      ? { tag: tag.trim() }
+      : {};
+  },
   head: () => ({
     meta: [
       { name: "robots", content: "noindex,follow" },
@@ -61,7 +61,7 @@ function SearchPage() {
           limit: 30,
           offset: pageParam,
           search: debounced,
-          tag,
+          ...(tag ? { tag } : {}),
           ...(category === "all" ? { categories: slugs } : { category }),
         }),
     });
@@ -78,7 +78,7 @@ function SearchPage() {
           {tag && (
             <p className="mt-4 text-sm text-inksoft">
               Topic: <strong>#{tag}</strong>{" "}
-              <Link to="/search" search={{ tag: undefined }} className="ml-2 underline-link">
+              <Link to="/search" search={{}} className="ml-2 underline-link">
                 Clear topic
               </Link>
             </p>
