@@ -1,14 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CategoryPage } from "@/components/site/CategoryPage";
+import { loadPublicCategory } from "@/lib/public-category.functions";
 import { pageTitle } from "@/lib/seo";
 
-const title = pageTitle("Ideas, Technology & Perspectives");
+const title = pageTitle("Ideas & Perspectives");
 const description =
-  "Explore thoughtful opinions, what-if questions, technology, philosophy and fresh perspectives on the world around us.";
+  "Thought-provoking ideas, philosophy, human behaviour, societal questions and different ways of understanding the world.";
 export const Route = createFileRoute("/ideas")({
-  head: () => ({
+  loader: () => loadPublicCategory({ data: "ideas" }),
+  head: ({ loaderData }) => ({
     links: [{ rel: "canonical", href: "https://thefounderblogs.com/ideas" }],
     meta: [
+      ...(loaderData?.active === false ? [{ name: "robots", content: "noindex,follow" }] : []),
       { title: title },
       { name: "description", content: description },
       { property: "og:title", content: title },
@@ -18,5 +21,9 @@ export const Route = createFileRoute("/ideas")({
       { name: "twitter:description", content: description },
     ],
   }),
-  component: () => <CategoryPage slug="ideas" />,
+  component: CategoryRoute,
 });
+
+function CategoryRoute() {
+  return <CategoryPage slug="ideas" initialPosts={Route.useLoaderData().posts} />;
+}

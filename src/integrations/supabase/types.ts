@@ -201,6 +201,7 @@ export type Database = {
           category: Database["public"]["Enums"]["post_category"];
           comment_count: number;
           content: string;
+          content_updated_at: string | null;
           cover_image: string | null;
           created_at: string;
           day_number: number | null;
@@ -224,6 +225,7 @@ export type Database = {
           category: Database["public"]["Enums"]["post_category"];
           comment_count?: number;
           content?: string;
+          content_updated_at?: string | null;
           cover_image?: string | null;
           created_at?: string;
           day_number?: number | null;
@@ -247,6 +249,7 @@ export type Database = {
           category?: Database["public"]["Enums"]["post_category"];
           comment_count?: number;
           content?: string;
+          content_updated_at?: string | null;
           cover_image?: string | null;
           created_at?: string;
           day_number?: number | null;

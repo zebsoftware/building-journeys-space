@@ -47,6 +47,28 @@ export function articleMetadata(post: PublicArticle) {
   const image = safeWebUrl(post.cover_image);
   return { title, description, image, url: articleUrl(post.slug) };
 }
+export type SitemapEntry = { path: string; lastmod?: string };
+
+export function sitemapEntriesXml(entries: readonly SitemapEntry[]) {
+  const urls = entries.map(({ path, lastmod }) => {
+    const timestamp = lastmod ? Date.parse(lastmod) : NaN;
+    return (
+      "<url><loc>" +
+      xmlEscape(SITE_ORIGIN + path) +
+      "</loc>" +
+      (Number.isFinite(timestamp)
+        ? "<lastmod>" + new Date(timestamp).toISOString() + "</lastmod>"
+        : "") +
+      "</url>"
+    );
+  });
+  return (
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+    urls.join("") +
+    "</urlset>\n"
+  );
+}
+
 export function sitemapXml(posts: { slug: string; updated_at: string }[]) {
   const urls = publicPaths.map(
     (path) => "<url><loc>" + xmlEscape(SITE_ORIGIN + path) + "</loc></url>",

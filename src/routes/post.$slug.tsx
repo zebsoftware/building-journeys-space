@@ -15,7 +15,8 @@ import { COMMENT_LIMIT, orderDiscussion, validComment } from "@/lib/discussion";
 import { PostRowItem } from "@/components/site/PostCard";
 import { useAuth } from "@/hooks/useAuth";
 import { REACTIONS, nextReaction, type Reaction } from "@/lib/reactions";
-import { categoryLabel } from "@/lib/categories";
+import { CATEGORY_BY_SLUG, categoryLabel } from "@/lib/categories";
+import { articleLastModified } from "@/lib/seo-policy";
 import { compactNumber, excerptFrom, formatDate, timeAgo } from "@/lib/format";
 import { coverFor } from "@/lib/post-images";
 import { fetchPostBySlug, fetchPosts } from "@/lib/posts";
@@ -90,6 +91,7 @@ export const Route = createFileRoute("/post/$slug")({
                 articleSection: categoryLabel(post.category),
                 inLanguage: "en",
                 datePublished: post.published_at ?? post.created_at,
+                ...(articleLastModified(post) ? { dateModified: articleLastModified(post) } : {}),
                 ...(image ? { image: [image] } : {}),
                 ...(post.author?.display_name
                   ? { author: { "@type": "Person", name: post.author.display_name } }
@@ -104,7 +106,7 @@ export const Route = createFileRoute("/post/$slug")({
 });
 
 function PostPage() {
-  const { post: publicPost } = Route.useLoaderData();
+  const { post: publicPost, related: publicRelated, status, categoryVisible } = Route.useLoaderData();
   const { slug } = useParams({ from: "/post/$slug" });
   const { user, profile, isAdmin, loading } = useAuth();
   const qc = useQueryClient();
@@ -169,7 +171,8 @@ function PostPage() {
   });
 
   const { data: related = [] } = useQuery({
-    queryKey: ["related", post?.category],
+    queryKey: ["related", post?.id, post?.category],
+    initialData: post?.id === publicPost?.id ? (publicRelated ?? undefined) : undefined,
     staleTime: 300_000,
     queryFn: () => fetchPosts({ category: post!.category, limit: 4 }),
     enabled: Boolean(post?.category) && published,
@@ -224,7 +227,7 @@ function PostPage() {
     onError: () => toast.error("Could not delete response."),
   });
 
-  if (!post && (loading || isLoading)) {
+  if (!post && (loading || isLoading) && status === "published") {
     return (
       <SiteLayout>
         <Container className="py-24 text-center text-sm text-inksoft">Loading…</Container>
@@ -236,7 +239,12 @@ function PostPage() {
     return (
       <SiteLayout>
         <Container className="py-24 text-center">
-          <h1 className="font-display text-3xl">This post doesn't exist</h1>
+          <h1 className="font-display text-3xl">
+            {status === "unavailable" ? "This article is temporarily unavailable" : "This post isn't publicly available"}
+          </h1>
+          {status === "unavailable" && (
+            <p className="mt-4 text-sm text-inksoft">Please try refreshing in a moment.</p>
+          )}
           <Link to="/" className="mt-6 inline-block underline-link text-sm text-inksoft">
             Back home
           </Link>
@@ -255,7 +263,13 @@ function PostPage() {
       <article>
         <Container className="max-w-[760px] py-14">
           <p className="text-[11px] uppercase tracking-[0.2em] text-ember">
-            {categoryLabel(post.category)}
+            {published && categoryVisible ? (
+              <Link to={CATEGORY_BY_SLUG[post.category].path} className="underline-link">
+                {categoryLabel(post.category)}
+              </Link>
+            ) : (
+              categoryLabel(post.category)
+            )}
           </p>
           <h1 className="mt-5 font-display text-4xl leading-tight tracking-tight sm:text-5xl">
             {post.title}
@@ -591,7 +605,7 @@ function PostPage() {
         )}
 
         {/* Related */}
-        {related.filter((item) => item.id !== post.id).length ? (
+        {published && related.filter((item) => item.id !== post.id).length ? (
           <Container className="max-w-[760px] border-t border-line py-14">
             <h2 className="font-display text-2xl">More in {categoryLabel(post.category)}</h2>
             <div className="mt-4">
