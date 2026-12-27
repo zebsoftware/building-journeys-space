@@ -121,7 +121,9 @@ export const Route = createFileRoute("/post/$slug")({
                         "@type": "Person",
                         name: post.author.display_name,
                         ...(authorUsername
-                          ? { url: `https://thefounderblogs.com/u/${encodeURIComponent(authorUsername)}` }
+                          ? {
+                              url: `https://thefounderblogs.com/u/${encodeURIComponent(authorUsername)}`,
+                            }
                           : {}),
                       },
                     }
@@ -544,7 +546,9 @@ function PostPage() {
                       {post.author?.display_name ?? "Anonymous"}
                     </Link>
                   ) : (
-                    <span className="block text-sm">{post.author?.display_name ?? "Anonymous"}</span>
+                    <span className="block text-sm">
+                      {post.author?.display_name ?? "Anonymous"}
+                    </span>
                   )}
                   <span className="block text-xs text-inksoft">
                     {formatDate(post.published_at ?? post.created_at)} · {post.read_minutes} min
