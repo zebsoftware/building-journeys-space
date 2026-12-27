@@ -32,6 +32,22 @@ import {
   setReaction,
 } from "@/lib/engagement";
 
+const sharesSlug = "elon-musk-spacex-shares-children-trump-accounts";
+
+function articleCoverAlt(slug: string, cover: string | null, title: string) {
+  if (slug === sharesSlug && cover?.endsWith("/a2825fa2-66b3-4528-a123-5977d6320b67.webp")) {
+    return "Parent and child watching a rocket launch, representing the SpaceX share gift";
+  }
+  if (slug === "why-their-failure-feels-like-our-victory") {
+    return "Split portrait showing a warm smiling half and a grey distressed half, illustrating schadenfreude";
+  }
+  return title;
+}
+
+function publicAuthorUsername(username?: string | null) {
+  return username && /^[a-zA-Z0-9_.-]{2,60}$/.test(username) ? username : null;
+}
+
 function socialImageUrl(cover: string | null, canonical: string): string | null {
   if (!cover) return null;
   try {
@@ -49,13 +65,17 @@ export const Route = createFileRoute("/post/$slug")({
     const url = `https://thefounderblogs.com/post/${encodeURIComponent(params.slug)}`;
     const title = post?.title ?? params.slug.replace(/-/g, " ");
     const seoTitle =
-      params.slug === "why-their-failure-feels-like-our-victory"
-        ? `${title}: The Psychology of Schadenfreude`
-        : title;
+      params.slug === sharesSlug
+        ? "SpaceX Shares in Trump Accounts: Claim & Sell"
+        : params.slug === "why-their-failure-feels-like-our-victory"
+          ? `${title}: The Psychology of Schadenfreude`
+          : title;
     const description = post
       ? excerptFrom(post.subtitle || post.content, 160)
       : "Read this original story on The Founder Blogs.";
     const image = post ? socialImageUrl(coverFor(post), url) : null;
+    const authorUsername = publicAuthorUsername(post?.author?.username);
+    const imageAlt = post ? articleCoverAlt(post.slug, coverFor(post), title) : title;
 
     return {
       meta: [
@@ -71,7 +91,9 @@ export const Route = createFileRoute("/post/$slug")({
         ...(image
           ? [
               { property: "og:image", content: image },
+              { property: "og:image:alt", content: imageAlt },
               { name: "twitter:image", content: image },
+              { name: "twitter:image:alt", content: imageAlt },
             ]
           : []),
         ...(loaderData?.status === "missing" ? [{ name: "robots", content: "noindex" }] : []),
@@ -94,7 +116,17 @@ export const Route = createFileRoute("/post/$slug")({
                 ...(articleLastModified(post) ? { dateModified: articleLastModified(post) } : {}),
                 ...(image ? { image: [image] } : {}),
                 ...(post.author?.display_name
-                  ? { author: { "@type": "Person", name: post.author.display_name } }
+                  ? {
+                      author: {
+                        "@type": "Person",
+                        name: post.author.display_name,
+                        ...(authorUsername
+                          ? {
+                              url: `https://thefounderblogs.com/u/${encodeURIComponent(authorUsername)}`,
+                            }
+                          : {}),
+                      },
+                    }
                   : {}),
               }).replace(/</g, "\\u003c"),
             },
@@ -263,6 +295,9 @@ function PostPage() {
   const canonical = `https://thefounderblogs.com/post/${encodeURIComponent(post.slug)}`;
   const cover = coverFor(post);
   const canEdit = user?.id === post.author_id || isAdmin;
+  const authorUsername = publicAuthorUsername(post.author?.username);
+  const shareGiftCover =
+    post.slug === sharesSlug && cover?.endsWith("/a2825fa2-66b3-4528-a123-5977d6320b67.webp");
 
   return (
     <SiteLayout>
@@ -322,7 +357,7 @@ function PostPage() {
                 }}
                 aria-label="Bookmark"
                 aria-pressed={Boolean(engagement?.bookmarked)}
-                className={`grid size-9 place-items-center rounded-full border border-line transition-colors hover:bg-muted ${
+                className={`grid size-11 place-items-center rounded-full border border-line transition-colors hover:bg-muted ${
                   engagement?.bookmarked ? "bg-ember/10 text-emberdeep" : ""
                 }`}
               >
@@ -340,7 +375,7 @@ function PostPage() {
                       toast.error("Could not copy the link.");
                     }
                   }}
-                  className="grid size-9 place-items-center rounded-full border border-line transition-colors hover:bg-muted"
+                  className="grid size-11 place-items-center rounded-full border border-line transition-colors hover:bg-muted"
                 >
                   <Link2 className="size-3.5" />
                 </button>
@@ -351,14 +386,14 @@ function PostPage() {
                     href={`https://wa.me/?text=${encodeURIComponent(`${post.title} — ${canonical}`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-full border border-line px-3 py-2 text-xs hover:bg-muted"
+                    className="inline-flex min-h-11 items-center rounded-full border border-line px-3 text-xs hover:bg-muted"
                   >
                     WhatsApp
                   </a>
                   <button
                     type="button"
                     aria-label="Share article"
-                    className="grid size-9 place-items-center rounded-full border border-line hover:bg-muted"
+                    className="grid size-11 place-items-center rounded-full border border-line hover:bg-muted"
                     onClick={async () => {
                       try {
                         if (navigator.share)
@@ -381,18 +416,21 @@ function PostPage() {
           </div>
 
           {cover ? (
-            <PostImage
-              src={cover}
-              alt={
-                post.slug === "why-their-failure-feels-like-our-victory"
-                  ? "Split portrait showing a warm smiling half and a grey distressed half, illustrating schadenfreude"
-                  : post.title
-              }
-              variant="article"
-              sizes="(min-width: 760px) 712px, calc(100vw - 48px)"
-              fetchPriority="high"
-              className="mt-10 aspect-video w-full rounded-xl bg-muted object-cover object-center"
-            />
+            <figure className="mt-10">
+              <PostImage
+                src={cover}
+                alt={articleCoverAlt(post.slug, cover, post.title)}
+                variant="article"
+                sizes="(min-width: 760px) 712px, calc(100vw - 48px)"
+                fetchPriority="high"
+                className="aspect-video w-full rounded-xl bg-muted object-cover object-center"
+              />
+              {shareGiftCover && (
+                <figcaption className="mt-2 text-xs leading-relaxed text-inksoft">
+                  AI-generated editorial illustration; not a photograph of the actual recipients.
+                </figcaption>
+              )}
+            </figure>
           ) : null}
 
           {post.day_number ? (
@@ -410,9 +448,14 @@ function PostPage() {
           {post.tags?.length ? (
             <div className="mt-10 flex flex-wrap gap-2">
               {post.tags.map((tag) => (
-                <span key={tag} className="rounded-full bg-muted px-3 py-1 text-xs text-inksoft">
+                <Link
+                  key={tag}
+                  to="/search"
+                  search={{ tag }}
+                  className="inline-flex min-h-11 items-center rounded-full bg-muted px-3 text-xs text-inksoft hover:text-ink"
+                >
                   #{tag}
-                </span>
+                </Link>
               ))}
             </div>
           ) : null}
@@ -421,6 +464,23 @@ function PostPage() {
             <div className="mt-12 rounded-2xl bg-inverse px-8 py-10 text-inverse-foreground">
               <p className="text-[11px] uppercase tracking-[0.2em] opacity-70">Reflect</p>
               <p className="mt-4 font-display text-2xl leading-snug">{post.reflection_prompt}</p>
+              {published && (
+                <div className="mt-5">
+                  {user ? (
+                    <button
+                      type="button"
+                      className="min-h-11 rounded-full border border-current px-4 text-sm"
+                      onClick={() => document.getElementById("response-editor")?.focus()}
+                    >
+                      Share your response
+                    </button>
+                  ) : (
+                    <Link to="/auth" className="inline-flex min-h-11 items-center underline">
+                      Sign in to share your response
+                    </Link>
+                  )}
+                </div>
+              )}
             </div>
           ) : null}
           {published && (
@@ -470,25 +530,36 @@ function PostPage() {
           <section aria-label="About the author" className="mt-12 border-t border-line pt-8">
             <p className="mb-4 text-xs uppercase tracking-[0.18em] text-ember">Written by</p>
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <Link
-                to="/u/$username"
-                params={{ username: post.author?.username ?? "" }}
-                className="flex items-center gap-3"
-              >
+              <div className="flex items-center gap-3">
                 <InitialAvatar
                   name={post.author?.display_name ?? "Anonymous"}
                   url={post.author?.avatar_url}
                   size={40}
                 />
                 <span>
-                  <span className="block text-sm">{post.author?.display_name ?? "Anonymous"}</span>
+                  {authorUsername ? (
+                    <Link
+                      to="/u/$username"
+                      params={{ username: authorUsername }}
+                      className="block text-sm underline-link"
+                    >
+                      {post.author?.display_name ?? "Anonymous"}
+                    </Link>
+                  ) : (
+                    <span className="block text-sm">
+                      {post.author?.display_name ?? "Anonymous"}
+                    </span>
+                  )}
                   <span className="block text-xs text-inksoft">
                     {formatDate(post.published_at ?? post.created_at)} · {post.read_minutes} min
                     read
                   </span>
                 </span>
-              </Link>
+              </div>
             </div>
+            {post.author?.bio && (
+              <p className="mt-4 text-sm leading-relaxed text-inksoft">{post.author.bio}</p>
+            )}
           </section>
         </Container>
 

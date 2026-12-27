@@ -73,12 +73,14 @@ export async function fetchPosts(options: {
   limit?: number;
   offset?: number;
   search?: string;
+  tag?: string;
   sort?: Sort;
 }): Promise<PostSummary[]> {
   let query = supabase.from("posts").select(POST_SUMMARY_SELECT).eq("status", "published");
 
   if (options.category) query = query.eq("category", options.category);
   if (options.categories) query = query.in("category", [...options.categories]);
+  if (options.tag) query = query.contains("tags", [options.tag]);
   if (options.search && options.search.trim()) {
     const term = options.search
       .trim()

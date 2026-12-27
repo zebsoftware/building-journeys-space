@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, type InfiniteData } from "@tanstack/react-query";
 import { Search as SearchIcon } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -10,6 +10,12 @@ import { useEditorialCategories } from "@/lib/editorial";
 import { fetchPosts, type PostSummary } from "@/lib/posts";
 
 export const Route = createFileRoute("/search")({
+  validateSearch: (search: Record<string, unknown>): { tag?: string } => {
+    const tag = search["tag"];
+    return typeof tag === "string" && /^[\p{L}\p{N} &.-]{1,120}$/u.test(tag.trim())
+      ? { tag: tag.trim() }
+      : {};
+  },
   head: () => ({
     meta: [
       { name: "robots", content: "noindex,follow" },
@@ -26,6 +32,7 @@ export const Route = createFileRoute("/search")({
 });
 
 function SearchPage() {
+  const { tag } = Route.useSearch();
   const categories = useEditorialCategories();
   const slugs = categories.map((item) => item.slug);
   const [term, setTerm] = useState("");
@@ -43,10 +50,10 @@ function SearchPage() {
       PostSummary[],
       Error,
       InfiniteData<PostSummary[], number>,
-      readonly ["search", string, CategorySlug | "all", string],
+      readonly ["search", string, CategorySlug | "all", string, string],
       number
     >({
-      queryKey: ["search", debounced, category, slugs.join(",")],
+      queryKey: ["search", debounced, category, slugs.join(","), tag ?? ""],
       initialPageParam: 0,
       getNextPageParam: (last, pages) => (last.length === 30 ? pages.length * 30 : undefined),
       queryFn: ({ pageParam }) =>
@@ -54,6 +61,7 @@ function SearchPage() {
           limit: 30,
           offset: pageParam,
           search: debounced,
+          ...(tag ? { tag } : {}),
           ...(category === "all" ? { categories: slugs } : { category }),
         }),
     });
@@ -67,6 +75,14 @@ function SearchPage() {
       <section className="border-b border-line bg-card">
         <Container className="py-14">
           <h1 className="font-display text-4xl tracking-tight">Search</h1>
+          {tag && (
+            <p className="mt-4 text-sm text-inksoft">
+              Topic: <strong>#{tag}</strong>{" "}
+              <Link to="/search" search={{}} className="ml-2 underline-link">
+                Clear topic
+              </Link>
+            </p>
+          )}
           <div className="mt-6 flex items-center gap-3 rounded-full border border-line bg-background px-5 py-3">
             <SearchIcon className="size-4 text-inksoft" />
             <input
