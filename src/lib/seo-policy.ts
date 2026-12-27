@@ -23,7 +23,10 @@ export function validArticleSlug(slug: string) {
     slug.length <= 160 &&
     slug !== "." &&
     slug !== ".." &&
-    !/[\/\\\u0000-\u001f\u007f]/.test(slug)
+    !Array.from(slug).some((character) => {
+      const code = character.charCodeAt(0);
+      return character === "/" || character === "\\" || code <= 31 || code === 127;
+    })
   );
 }
 

@@ -106,7 +106,12 @@ export const Route = createFileRoute("/post/$slug")({
 });
 
 function PostPage() {
-  const { post: publicPost, related: publicRelated, status, categoryVisible } = Route.useLoaderData();
+  const {
+    post: publicPost,
+    related: publicRelated,
+    status,
+    categoryVisible,
+  } = Route.useLoaderData();
   const { slug } = useParams({ from: "/post/$slug" });
   const { user, profile, isAdmin, loading } = useAuth();
   const qc = useQueryClient();
@@ -240,7 +245,9 @@ function PostPage() {
       <SiteLayout>
         <Container className="py-24 text-center">
           <h1 className="font-display text-3xl">
-            {status === "unavailable" ? "This article is temporarily unavailable" : "This post isn't publicly available"}
+            {status === "unavailable"
+              ? "This article is temporarily unavailable"
+              : "This post isn't publicly available"}
           </h1>
           {status === "unavailable" && (
             <p className="mt-4 text-sm text-inksoft">Please try refreshing in a moment.</p>

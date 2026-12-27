@@ -20,9 +20,7 @@ type SitemapPost = {
 };
 
 async function publishedEntries(signal: AbortSignal): Promise<SitemapEntry[] | null> {
-  const settings = (
-    await fetchPublicEditorialRows<{ active_categories: string[] }>(signal)
-  )?.[0];
+  const settings = (await fetchPublicEditorialRows<{ active_categories: string[] }>(signal))?.[0];
   if (!settings) return null;
 
   const entries = new Map<string, SitemapEntry>(

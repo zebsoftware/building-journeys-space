@@ -28,7 +28,10 @@ export function CategoryPage({
     useInfiniteQuery({
       queryKey: ["posts", slug, sort, topic],
       initialPageParam: 0,
-      initialData: sort === "latest" && !topic && initialPosts ? { pages: [initialPosts], pageParams: [0] } : undefined,
+      initialData:
+        sort === "latest" && !topic && initialPosts
+          ? { pages: [initialPosts], pageParams: [0] }
+          : undefined,
       queryFn: ({ pageParam }) =>
         fetchPosts({ category: slug, sort, search: topic, limit: 30, offset: pageParam }),
       getNextPageParam: (last, pages) => (last.length === 30 ? pages.length * 30 : undefined),
